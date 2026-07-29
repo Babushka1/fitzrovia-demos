@@ -69,10 +69,15 @@ export default async function handler(req, res) {
     const data = await r.json();
     if (!r.ok) return res.status(502).json({ error: data.error?.message || 'Upstream error' });
 
-    // The model returns JSON as text; parse it before returning
+    // The model returns JSON as text; parse it before returning.
+    // Even with "no prose outside the JSON" in the system prompt, the
+    // model sometimes wraps the object in a markdown code fence, so
+    // slice out just the {...} span rather than assuming the object
+    // runs to the end of the string.
     const raw = data.content?.[0]?.text || '{}';
     const jsonStart = raw.indexOf('{');
-    const parsed = JSON.parse(raw.slice(jsonStart));
+    const jsonEnd = raw.lastIndexOf('}');
+    const parsed = JSON.parse(raw.slice(jsonStart, jsonEnd + 1));
     return res.status(200).json(parsed);
   } catch (e) {
     return res.status(500).json({ error: 'Scoring failed: ' + e.message });
