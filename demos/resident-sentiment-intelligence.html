@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fitzrovia · Resident Sentiment Intelligence</title>
+<meta name="description" content="Google reviews, pulse surveys and service-ticket CSAT fused into one blended sentiment score per Fitzrovia community, with the topics that drive satisfaction and churn.">
+<link rel="icon" href="../fitzrovia.png" type="image/png">
+<meta property="og:title" content="Fitzrovia · Resident Sentiment Intelligence">
+<meta property="og:description" content="Google reviews, pulse surveys and service-ticket CSAT fused into one blended sentiment score per Fitzrovia community, with the topics that drive satisfaction and churn.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
 :root{
@@ -78,6 +83,28 @@ tr{cursor:pointer}
 canvas{max-height:260px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-spacing:.08em}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.g2,.g2b{grid-template-columns:1fr}}
+
+.subnav{display:flex;align-items:center;gap:1px;flex-wrap:wrap;padding:8px 32px;border-bottom:1px solid var(--line);background:var(--panel2,#fdf5f2);font-size:11.5px}
+.subnav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.subnav a:hover{background:#fff;color:var(--text,var(--ink))}
+.subnav a.here{color:var(--gold,var(--accent,#ff5a36));font-weight:600;background:rgba(255,90,54,.1)}
+.subnav a.home{color:var(--text,var(--ink));font-weight:600}
+.subnav .sep{width:1px;height:13px;background:var(--line);margin:0 8px}
+@media(max-width:700px){.subnav{padding:8px 16px;gap:0}.subnav .sep{display:none}}
+
+@media(max-width:640px){
+  header{padding:14px 16px!important;flex-wrap:wrap;gap:10px}
+  main{padding-left:16px!important;padding-right:16px!important}
+  .kpis{grid-template-columns:1fr 1fr!important;gap:8px}
+  .kpi{padding:11px 12px!important}
+  .kpi .value{font-size:20px!important}
+  .kpi .label{font-size:9.5px!important}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll table{min-width:640px}
+  .controls{width:100%;flex-wrap:wrap}
+  .controls select{flex:1;min-width:140px}
+}
+@media(max-width:420px){.kpis{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -94,16 +121,33 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
       <option value="all">All Communities</option>
     </select>
     <select id="rangeFilter" onchange="applyFilter()">
-      <option value="12">Last 12 months</option>
-      <option value="6">Last 6 months</option>
-      <option value="3">Last 3 months</option>
+      <option value="12">Trend window: 12 months</option>
+      <option value="6">Trend window: 6 months</option>
+      <option value="3">Trend window: 3 months</option>
     </select>
   </div>
 </header>
+<nav class="subnav">
+  <a class="home" href="../index.html">← All demos</a>
+  <span class="sep"></span>
+  <a href="resident-sentiment-intelligence.html" class="here">Sentiment</a>
+  <a href="workorder-triage-predictive-maintenance.html">Triage</a>
+  <a href="operations-command-center.html">Command Center</a>
+  <a href="service-recovery-workbench.html">Recovery</a>
+  <a href="amenity-intelligence-roi.html">Amenity ROI</a>
+  <a href="sensor-mapping-floorplan.html">Sensors</a>
+  <a href="integration-architecture-onepager.html">Architecture</a>
+  <span class="sep"></span>
+  <a href="../models/renewal-probability.html">Lab 01</a>
+  <a href="../models/hedonic-pricing.html">Lab 02</a>
+  <a href="../models/llm-scoring.html">Lab 03</a>
+  <a href="../docs/llm-scoring-methodology.html">Methodology</a>
+  </nav>
+
 <main>
   <div class="ai-note">
-    <div class="hdr">✦ AI Weekly Brief — generated Mon 8:00 AM</div>
-    <span id="aiBrief">Portfolio sentiment is <b>up 4.2 pts</b> this month, driven by concierge praise at <b>Elm-Ledbury</b> and amenity satisfaction at <b>Sloane</b>. Watch item: <b>elevator wait times at Parker</b> appeared in 14 reviews, 9 surveys, and 31 tickets in 30 days — now the #1 churn-correlated topic for that building. Recommended: prioritize the Parker elevator modernization quote and notify residents of the timeline; historically, proactive comms recover ~60% of at-risk sentiment on this topic.</span>
+    <div class="hdr">✦ AI Weekly Brief: generated Mon Jul 6, 8:00 AM</div>
+    <span id="aiBrief">Portfolio sentiment is <b>up 2.5 pts over 12 months</b>, driven by concierge praise at <b>Elm-Ledbury</b> and amenity satisfaction at <b>Sloane</b>, but it has gone flat over the last quarter, and Parker accounts for all of the drag. Watch item: <b>elevator wait times at Parker</b> appeared in 14 reviews, 9 surveys, and 12 tickets in 30 days, now the #1 churn-correlated topic for that building. Recommended: prioritize the Parker elevator modernization quote and notify residents of the timeline; historically, proactive comms recover ~60% of at-risk sentiment on this topic.</span>
   </div>
 
   <div class="kpis" id="kpiRow"></div>
@@ -118,23 +162,26 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
       <h2>What Drives Satisfaction vs. Churn</h2>
       <div class="sub">Topic impact on blended sentiment (NLP topic model, 90 days)</div>
       <div id="drivers"></div>
+      <div class="bsub" style="margin-top:12px;line-height:1.5;border-top:1px solid var(--line);padding-top:10px">Topics are drawn from the fixed 14-value taxonomy the scorer is contracted to: no free-text labels, so topics aggregate cleanly across sources and months. <a href="../docs/llm-scoring-methodology.html" style="color:var(--gold)">See the methodology →</a></div>
     </div>
   </div>
 
   <div class="card">
     <h2>Community Scorecard</h2>
-    <div class="sub">Click a row to focus the dashboard on that community</div>
+    <div class="sub">Click a row to focus the dashboard on that community · 2,446 units across eight communities</div>
+    <div class="table-scroll">
     <table id="buildingTable">
       <thead><tr>
-        <th>Community</th><th>Google</th><th>Survey NPS</th><th>Ticket CSAT</th><th>Blended</th><th>90-day Trend</th><th>Churn Risk</th><th>Top Issue</th>
+        <th scope="col">Community</th><th scope="col">Google</th><th scope="col">Survey NPS</th><th scope="col">Ticket CSAT</th><th scope="col">Blended</th><th scope="col">90-day Trend</th><th scope="col">Churn Risk</th><th scope="col">Top Issue</th>
       </tr></thead>
       <tbody></tbody>
     </table>
+    </div>
   </div>
 
   <div class="grid g2b">
     <div class="card">
-      <h2>Flagged Feedback — Needs Attention</h2>
+      <h2>Flagged Feedback: Needs Attention</h2>
       <div class="sub">AI-prioritized across all three sources, deduplicated by theme</div>
       <div id="feed"></div>
     </div>
@@ -160,20 +207,20 @@ const BUILDINGS=[
 ];
 const DRIVERS=[
  {label:'Concierge & staff',v:+8.4},{label:'Amenity quality',v:+6.1},{label:'Move-in experience',v:+4.9},
- {label:'Cleanliness',v:+3.2},{label:'Community events',v:+2.4},
+ {label:'Cleanliness',v:+3.2},{label:'Communication',v:+2.4},
  {label:'Rent value perception',v:-2.8},{label:'Noise complaints',v:-3.5},
  {label:'Maintenance speed',v:-4.7},{label:'Elevator wait times',v:-7.2}
 ];
 const FEED=[
- {src:'google',icon:'★',b:'Parker',t:'2 days ago',sent:'neg',txt:'"Love my unit but waiting 10+ minutes for an elevator at 8am is unacceptable. Third month in a row." — 2★ Google review · AI: matches 31 open tickets, topic trending +45%'},
+ {src:'google',icon:'★',b:'Parker',t:'2 days ago',sent:'neg',txt:'"Love my unit but waiting 10+ minutes for an elevator at 8am is unacceptable. Third month in a row." (2★ Google review) · AI: matches 12 elevator tickets in 30 days, topic trending +45%'},
  {src:'ticket',icon:'⚙',b:'Maddox Tyndall',t:'3 days ago',sent:'neg',txt:'Garage door fault reported 6× this week (units P2–P3). AI: same asset flagged in predictive-maintenance queue; suggest bundling repair.'},
  {src:'survey',icon:'✎',b:'Waverley',t:'4 days ago',sent:'neg',txt:'Pulse survey: 5 of 12 move-out respondents cited unclear final billing. AI: drafting a plain-language move-out statement template could resolve theme.'},
- {src:'google',icon:'★',b:'Elm-Ledbury',t:'5 days ago',sent:'pos',txt:'"The concierge team remembered my dog\'s name on day two. Genuinely the best rental experience I\'ve had in Toronto." — 5★ · AI: 8th concierge mention this month, feature in renewal comms.'},
- {src:'survey',icon:'✎',b:'Sloane',t:'6 days ago',sent:'pos',txt:'Q2 pulse: amenity satisfaction 91% (portfolio high). Co-working lounge most cited. AI: candidate case study for Rushden Station pre-leasing.'},
+ {src:'google',icon:'★',b:'Elm-Ledbury',t:'5 days ago',sent:'pos',txt:'"The concierge team remembered my dog\'s name on day two. Genuinely the best rental experience I\'ve had in Toronto." (5★) · AI: 8th concierge mention this month, feature in renewal comms.'},
+ {src:'survey',icon:'✎',b:'Sloane',t:'6 days ago',sent:'pos',txt:'Q2 pulse: amenity satisfaction 91% (portfolio high). Co-working lounge most cited. AI: candidate case study for Rushden Station pre-leasing (pipeline, Winter 2027).'},
  {src:'ticket',icon:'⚙',b:'Maddox Cabbagetown',t:'1 week ago',sent:'neu',txt:'Laundry room: 4 machines out of service > 48h. Vendor SLA breach flagged; auto-escalated to property manager.'}
 ];
 const CHURN=[
- {who:'Unit 2214 · Parker',score:87,why:'Lease expires Sep 30 · 3 elevator complaints · declined renewal email · sentiment ↓ 22pts in 60 days',act:'Offer: priority transfer or 1-month concession'},
+ {who:'Unit 2214 · Parker',score:87,why:'Lease expires Sep 30 · 3 elevator complaints · declined renewal email · sentiment ↓ 22pts in 60 days',act:'Offer: priority-floor transfer or $400 renewal concession'},
  {who:'Unit 1108 · Parker',score:81,why:'Lease expires Oct 15 · 2★ Google review authored (matched by AI) · 2 unresolved tickets',act:'Action: PM call scheduled, resolve ticket #4821 first'},
  {who:'Unit 507 · Waverley',score:74,why:'Lease expires Aug 31 · survey detractor (NPS 2) · billing dispute open',act:'Action: waive disputed fee ($85), send clarified statement'},
  {who:'Unit 1802 · Maddox Tyndall',score:69,why:'Lease expires Sep 15 · parking fault affects unit · no engagement with renewal offer',act:'Offer: parking credit until garage repair completes'},
@@ -181,22 +228,31 @@ const CHURN=[
 ];
 
 // KPI row
-function kpis(list){
+// Feedback volume is derived, not hardcoded: 0.525 items per unit per 30 days,
+// split 32% reviews / 30% surveys / 38% tickets, so it moves with the selection.
+const ITEMS_PER_UNIT_30D=0.525, MIX={reviews:.321,surveys:.302,tickets:.377};
+
+function kpis(list,months){
   const avgG=(list.reduce((s,b)=>s+b.google,0)/list.length).toFixed(1);
   const avgN=Math.round(list.reduce((s,b)=>s+b.nps,0)/list.length);
   const avgB=Math.round(list.reduce((s,b)=>s+b.blended,0)/list.length);
   const atRisk=Math.round(list.reduce((s,b)=>s+b.units*b.riskPct/100,0));
   const units=list.reduce((s,b)=>s+b.units,0);
+  // blended delta measured over the selected window, from the same trend series the chart draws
+  const avgAt=i=>list.reduce((s,b)=>s+b.trend[i],0)/list.length;
+  const first=avgAt(12-months), last=avgAt(11), delta=last-first;
+  const items=Math.round(units*ITEMS_PER_UNIT_30D);
+  const lbl=months===12?'12 months':months+' months';
   return [
-   {l:'Blended Sentiment',v:avgB,d:'+4.2 pts vs last quarter',c:'up'},
-   {l:'Avg Google Rating',v:avgG+'★',d:'+0.2 vs last quarter',c:'up'},
-   {l:'Portfolio NPS',v:avgN,d:'+6 vs last quarter',c:'up'},
+   {l:'Blended Sentiment',v:avgB,d:(delta>=0?'+':'−')+Math.abs(delta).toFixed(1)+' pts over '+lbl,c:delta>=0?'up':'down'},
+   {l:'Avg Google Rating',v:avgG+'★',d:'+0.2 vs last year',c:'up'},
+   {l:'Portfolio NPS',v:avgN,d:'+6 vs last year',c:'up'},
    {l:'Residents At Risk',v:atRisk,d:(100*atRisk/units).toFixed(1)+'% of '+units.toLocaleString()+' units',c:'down'},
-   {l:'Feedback Items / 30d',v:'1,284',d:'412 reviews · 388 surveys · 484 tickets',c:'flat'}
+   {l:'Feedback Items / 30d',v:items.toLocaleString(),d:Math.round(items*MIX.reviews)+' reviews · '+Math.round(items*MIX.surveys)+' surveys · '+Math.round(items*MIX.tickets)+' tickets',c:'flat'}
   ];
 }
-function renderKpis(list){
-  document.getElementById('kpiRow').innerHTML=kpis(list).map(k=>
+function renderKpis(list,months){
+  document.getElementById('kpiRow').innerHTML=kpis(list,months).map(k=>
    `<div class="kpi"><div class="label">${k.l}</div><div class="value">${k.v}</div><div class="delta ${k.c}">${k.d}</div></div>`).join('');
 }
 
@@ -281,11 +337,11 @@ function applyFilter(){
   const id=document.getElementById('buildingFilter').value;
   const months=+document.getElementById('rangeFilter').value;
   const list=id==='all'?BUILDINGS:BUILDINGS.filter(b=>b.id===id);
-  renderKpis(list);renderTable(list);renderFeed(list);renderChurn(list);renderChart(list,months);
+  renderKpis(list,months);renderTable(list);renderFeed(list);renderChurn(list);renderChart(list,months);
   const briefs={
-   all:'Portfolio sentiment is <b>up 4.2 pts</b> this month, driven by concierge praise at <b>Elm-Ledbury</b> and amenity satisfaction at <b>Sloane</b>. Watch item: <b>elevator wait times at Parker</b> appeared in 14 reviews, 9 surveys, and 31 tickets in 30 days — now the #1 churn-correlated topic for that building. Recommended: prioritize the Parker elevator modernization quote and notify residents of the timeline; historically, proactive comms recover ~60% of at-risk sentiment on this topic.',
-   parker:'<b>Parker</b> blended sentiment has fallen <b>11 pts in 12 months</b>, almost entirely attributable to elevator wait times (impact −7.2). 12.8% of residents show churn signals — concentrated on floors 15+. Recommended: expedite modernization quote, publish timeline to residents, and offer at-risk leases a renewal incentive. Everything else at Parker (staff, cleanliness, amenities) scores above portfolio average.',
-   elm:'<b>Elm-Ledbury</b> is the portfolio flagship: blended 86, NPS 52. Concierge team is the single biggest positive driver — 8 named mentions this month. Minor friction: package room congestion at peak hours. Consider staggered locker notifications.'
+   all:'Portfolio sentiment is <b>up 2.5 pts over 12 months</b>, driven by concierge praise at <b>Elm-Ledbury</b> and amenity satisfaction at <b>Sloane</b>, but it has gone flat over the last quarter, and Parker accounts for all of the drag. Watch item: <b>elevator wait times at Parker</b> appeared in 14 reviews, 9 surveys, and 12 tickets in 30 days, now the #1 churn-correlated topic for that building. Recommended: prioritize the Parker elevator modernization quote and notify residents of the timeline; historically, proactive comms recover ~60% of at-risk sentiment on this topic.',
+   parker:'<b>Parker</b> blended sentiment has fallen <b>11 pts in 12 months</b>, almost entirely attributable to elevator wait times (impact −7.2). 12.8% of residents show churn signals, concentrated on floors 15+. Recommended: expedite modernization quote, publish timeline to residents, and offer at-risk leases a renewal incentive. Everything else at Parker (staff, cleanliness, amenities) scores above portfolio average.',
+   elm:'<b>Elm-Ledbury</b> is the portfolio flagship: blended 86, NPS 52. Concierge team is the single biggest positive driver: 8 named mentions this month. Minor friction: package room congestion at peak hours. Consider staggered locker notifications.'
   };
   document.getElementById('aiBrief').innerHTML=briefs[id]||`<b>${list[0].name}</b>: blended sentiment ${list[0].blended}, churn risk ${list[0].riskPct}%. Primary theme to address: <b>${list[0].issue.toLowerCase()}</b>. Full topic breakdown and recommended actions in the scorecard below.`;
 }

@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Model Lab · Amenity Premium (Hedonic Regression)</title>
+<meta name="description" content="Model Lab 02: how hedonic (OLS) regression isolates the dollar rent premium each amenity commands, and why the error bars matter more than the point estimates.">
+<link rel="icon" href="../fitzrovia.png" type="image/png">
+<meta property="og:title" content="Model Lab 02 · Amenity Premium">
+<meta property="og:description" content="Model Lab 02: how hedonic (OLS) regression isolates the dollar rent premium each amenity commands, and why the error bars matter more than the point estimates.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
 <style>
 :root{--accent:#ff5a36;--text:#17130f;--muted:#7a736c;--line:#eee4df;--panel2:#fdf5f2}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -21,9 +26,30 @@ main{max-width:800px;margin:0 auto;padding:28px 32px 60px}
 .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);margin-bottom:4px;font-weight:700}
 .card .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
 pre{background:#1c1713;color:#f5ede8;border-radius:10px;padding:16px;font-size:12px;overflow-x:auto;line-height:1.55;margin-top:10px}
-.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:14px;padding-top:10px;line-height:1.55}
-.note b{color:var(--accent)}
 p.body{font-size:13px;line-height:1.6}
+@media(max-width:640px){pre{font-size:11px}}
+
+.subnav{display:flex;align-items:center;gap:1px;flex-wrap:wrap;padding:8px 32px;border-bottom:1px solid var(--line);background:var(--panel2,#fdf5f2);font-size:11.5px}
+.subnav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.subnav a:hover{background:#fff;color:var(--text,var(--ink))}
+.subnav a.here{color:var(--gold,var(--accent,#ff5a36));font-weight:600;background:rgba(255,90,54,.1)}
+.subnav a.home{color:var(--text,var(--ink));font-weight:600}
+.subnav .sep{width:1px;height:13px;background:var(--line);margin:0 8px}
+@media(max-width:700px){.subnav{padding:8px 16px;gap:0}.subnav .sep{display:none}}
+
+@media(max-width:640px){
+  header{padding:14px 16px!important;flex-wrap:wrap;gap:10px}
+  main{padding-left:16px!important;padding-right:16px!important}
+  .kpis{grid-template-columns:1fr 1fr!important;gap:8px}
+  .kpi{padding:11px 12px!important}
+  .kpi .value{font-size:20px!important}
+  .kpi .label{font-size:9.5px!important}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll table{min-width:640px}
+  .controls{width:100%;flex-wrap:wrap}
+  .controls select{flex:1;min-width:140px}
+}
+@media(max-width:420px){.kpis{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -32,34 +58,125 @@ p.body{font-size:13px;line-height:1.6}
     <div class="mark"><img src="../fitzrovia.png" alt="Fitzrovia" style="width:100%;height:auto;display:block"></div>
     <div><h1>Model Lab 02</h1><p>Amenity Premium · Hedonic Regression</p></div>
   </div>
-  <a class="back" href="../index.html">← All demos</a>
-</header>
+  </header>
+<nav class="subnav">
+  <a class="home" href="../index.html">← All demos</a>
+  <span class="sep"></span>
+  <a href="../demos/resident-sentiment-intelligence.html">Sentiment</a>
+  <a href="../demos/workorder-triage-predictive-maintenance.html">Triage</a>
+  <a href="../demos/operations-command-center.html">Command Center</a>
+  <a href="../demos/service-recovery-workbench.html">Recovery</a>
+  <a href="../demos/amenity-intelligence-roi.html">Amenity ROI</a>
+  <a href="../demos/sensor-mapping-floorplan.html">Sensors</a>
+  <a href="../demos/integration-architecture-onepager.html">Architecture</a>
+  <span class="sep"></span>
+  <a href="renewal-probability.html">Lab 01</a>
+  <a href="hedonic-pricing.html" class="here">Lab 02</a>
+  <a href="llm-scoring.html">Lab 03</a>
+  <a href="../docs/llm-scoring-methodology.html">Methodology</a>
+  </nav>
+
 <main>
   <div class="intro">
-    <b>The question this answers:</b> how many dollars of monthly rent does each amenity actually command? Hedonic regression — ordinary least squares — answers this by fitting a rent equation to the entire portfolio at once. Each coefficient is the attributed premium: holding unit size, floor, building age, and subway distance constant, how much more do units in buildings with a pool rent for? The same method is used in appraisal and urban economics. With Fitzrovia's rent roll as the input, the recovered coefficients become the attributed premiums in the Amenity ROI dashboard.
+    <b>The question this answers:</b> how many dollars of monthly rent does each amenity actually command? Hedonic regression, ordinary least squares, answers this by fitting a rent equation to the entire portfolio at once. Each coefficient is the attributed premium: holding unit size, floor, building age, and subway distance constant, how much more do units in buildings with a pool rent for? The same method is used in appraisal and urban economics. With Fitzrovia's rent roll as the input, the recovered coefficients become the attributed premiums in the <a href="../demos/amenity-intelligence-roi.html" style="color:var(--accent)">Amenity ROI dashboard →</a>, where they are reported with the same confidence intervals shown below, never as bare point estimates.
   </div>
 
   <div class="card">
     <h2>The Model Equation</h2>
     <div class="sub">One equation, solved in closed form</div>
 <pre>rent = β₀ + β₁·sqft + β₂·bedrooms + β₃·floor
-     + β₄·buildingAge + β₅·subwayDist
-     + β₆·pool + β₇·coworking + β₈·gym
-     + β₉·petSpa + β₁₀·concierge + ε
+     + β₄·buildingAge + β₅·subwayDist   // controls
+     + β₆·pool      + β₇·coworking
+     + β₈·gym       + β₉·petSpa
+     + β₁₀·playroom + β₁₁·partyRoom
+     + β₁₂·mediaRoom + β₁₃·golfSim
+     + β₁₄·concierge + ε
 
 β̂ = (XᵀX)⁻¹ Xᵀy    // ordinary least squares
 
-// β₆…β₁₀ ARE the amenity premiums:
+// β₆…β₁₄ ARE the amenity premiums:
 // "holding everything else constant, units in
-//  buildings with a pool rent for β₆ more."</pre>
-    <div class="note"><b>Why the ± matters:</b> amenity coefficients come with error bars that widen as the number of buildings shrinks. Any estimate without an error bar is false precision. Within-portfolio comparisons — two similar buildings, one amenity different — tighten the estimate considerably. <b>Small print:</b> hedonics measures association; bundled amenities and overall building quality partially confound each other.</div>
+//  buildings with a pool rent for β₆ more."
+// One term per amenity that appears in the
+// Amenity ROI scorecard; no premium is
+// reported for anything not in this equation.</pre>
+  </div>
+
+  <div class="card">
+    <h2>The fitted coefficients</h2>
+    <div class="sub">β̂ with 90% confidence intervals · $ of monthly rent per unit · Elm-Ledbury specification, n = 2,446 units across 8 buildings + 31 market comps</div>
+    <svg viewBox="0 0 640 300" style="width:100%;height:auto" role="img" aria-label="Amenity premium coefficients with 90 percent confidence intervals; media room and golf simulator intervals include zero">
+      <line x1="150" y1="26" x2="150" y2="262" stroke="#17130f" stroke-width="1.5"/>
+      <text x="150" y="290" text-anchor="middle" style="fill:#17130f;font-size:10px;font-weight:700">$0</text>
+      <line x1="267.5" y1="26" x2="267.5" y2="262" stroke="#eee4df" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="267.5" y="290" text-anchor="middle" style="fill:#7a736c;font-size:10px">$10</text>
+      <line x1="385" y1="26" x2="385" y2="262" stroke="#eee4df" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="385" y="290" text-anchor="middle" style="fill:#7a736c;font-size:10px">$20</text>
+      <line x1="502.5" y1="26" x2="502.5" y2="262" stroke="#eee4df" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="502.5" y="290" text-anchor="middle" style="fill:#7a736c;font-size:10px">$30</text>
+      <line x1="620" y1="26" x2="620" y2="262" stroke="#eee4df" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="620" y="290" text-anchor="middle" style="fill:#7a736c;font-size:10px">$40</text>
+
+      <text x="142" y="44" text-anchor="end" style="fill:#7a736c;font-size:11px">β₆ pool</text>
+      <line x1="443.75" y1="40" x2="584.75" y2="40" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="443.75" y1="35" x2="443.75" y2="45" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="584.75" y1="35" x2="584.75" y2="45" stroke="#7a736c" stroke-width="1.5"/>
+      <circle cx="514.25" cy="40" r="5" fill="#ff5a36"/>
+
+      <text x="142" y="70" text-anchor="end" style="fill:#7a736c;font-size:11px">β₁₄ concierge</text>
+      <line x1="373.25" y1="66" x2="537.75" y2="66" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="373.25" y1="61" x2="373.25" y2="71" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="537.75" y1="61" x2="537.75" y2="71" stroke="#7a736c" stroke-width="1.5"/>
+      <circle cx="455.5" cy="66" r="5" fill="#135fc2"/>
+
+      <text x="142" y="96" text-anchor="end" style="fill:#7a736c;font-size:11px">β₈ gym</text>
+      <line x1="361.5" y1="92" x2="455.5" y2="92" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="361.5" y1="87" x2="361.5" y2="97" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="455.5" y1="87" x2="455.5" y2="97" stroke="#7a736c" stroke-width="1.5"/>
+      <circle cx="408.5" cy="92" r="5" fill="#ff5a36"/>
+
+      <text x="142" y="122" text-anchor="end" style="fill:#7a736c;font-size:11px">β₇ coworking</text>
+      <line x1="279.25" y1="118" x2="349.75" y2="118" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="279.25" y1="113" x2="279.25" y2="123" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="349.75" y1="113" x2="349.75" y2="123" stroke="#7a736c" stroke-width="1.5"/>
+      <circle cx="314.5" cy="118" r="5" fill="#ff5a36"/>
+
+      <text x="142" y="148" text-anchor="end" style="fill:#7a736c;font-size:11px">β₉ pet spa</text>
+      <line x1="244" y1="144" x2="314.5" y2="144" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="244" y1="139" x2="244" y2="149" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="314.5" y1="139" x2="314.5" y2="149" stroke="#7a736c" stroke-width="1.5"/>
+      <circle cx="279.25" cy="144" r="5" fill="#ff5a36"/>
+
+      <text x="142" y="174" text-anchor="end" style="fill:#7a736c;font-size:11px">β₁₀ playroom</text>
+      <line x1="208.75" y1="170" x2="302.75" y2="170" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="208.75" y1="165" x2="208.75" y2="175" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="302.75" y1="165" x2="302.75" y2="175" stroke="#7a736c" stroke-width="1.5"/>
+      <circle cx="255.75" cy="170" r="5" fill="#ff5a36"/>
+
+      <text x="142" y="200" text-anchor="end" style="fill:#7a736c;font-size:11px">β₁₁ party room</text>
+      <line x1="197" y1="196" x2="291" y2="196" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="197" y1="191" x2="197" y2="201" stroke="#7a736c" stroke-width="1.5"/>
+      <line x1="291" y1="191" x2="291" y2="201" stroke="#7a736c" stroke-width="1.5"/>
+      <circle cx="244" cy="196" r="5" fill="#ff5a36"/>
+
+      <text x="142" y="226" text-anchor="end" style="fill:#c0182f;font-size:11px">β₁₂ media room</text>
+      <line x1="150" y1="222" x2="220.5" y2="222" stroke="#c0182f" stroke-width="1.5"/>
+      <line x1="150" y1="217" x2="150" y2="227" stroke="#c0182f" stroke-width="1.5"/>
+      <line x1="220.5" y1="217" x2="220.5" y2="227" stroke="#c0182f" stroke-width="1.5"/>
+      <circle cx="185.25" cy="222" r="5" fill="#c0182f"/>
+
+      <text x="142" y="252" text-anchor="end" style="fill:#c0182f;font-size:11px">β₁₃ golf sim</text>
+      <line x1="138.25" y1="248" x2="208.75" y2="248" stroke="#c0182f" stroke-width="1.5"/>
+      <line x1="138.25" y1="243" x2="138.25" y2="253" stroke="#c0182f" stroke-width="1.5"/>
+      <line x1="208.75" y1="243" x2="208.75" y2="253" stroke="#c0182f" stroke-width="1.5"/>
+      <circle cx="173.5" cy="248" r="5" fill="#c0182f"/>
+    </svg>
   </div>
 
   <div class="card">
     <h2>What the coefficients become</h2>
     <div class="sub">From regression output to capex decision</div>
     <p class="body">Each amenity coefficient is a revenue estimate. Pair it with cost-per-use data from the Amenity ROI dashboard and you have both sides of any capex decision: β₆ (pool premium) × occupancy × average lease term is the revenue side; maintenance, staffing, and capex amortisation is the cost side. The model makes the revenue side rigorous rather than assumed.</p>
-    <div class="note"><b>Data requirements:</b> the model needs variation across buildings. If every Fitzrovia building has a gym, the gym coefficient can't be identified from the rent data alone — there's nothing to compare it against. The estimate improves with market comps from comparable buildings that lack the amenity, or with before-and-after data from an amenity addition or removal.</div>
   </div>
 </main>
 </body>

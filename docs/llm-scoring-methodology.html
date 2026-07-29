@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Feedback Scoring: Methodology · Fitzrovia</title>
+<meta name="description" content="The method behind the LLM scoring layer: fixed prompt contract, output schema, closed topic taxonomy, golden-set evaluation, drift monitoring, cost, privacy and failure modes.">
+<link rel="icon" href="../fitzrovia.png" type="image/png">
+<meta property="og:title" content="LLM Feedback Scoring: Methodology">
+<meta property="og:description" content="Fixed prompt, fixed schema, deterministic settings, and measured agreement with human judgment.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
+<style>
+:root{--accent:#ff5a36;--text:#17130f;--muted:#7a736c;--line:#eee4df;--panel2:#fdf5f2;--green:#148a46;--red:#c0182f;--blue:#135fc2}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#fff;color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.5}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:24px}
+.brand h1{font-size:16px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.brand p{font-size:11px;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;margin-top:2px}
+main{max-width:820px;margin:0 auto;padding:28px 32px 60px}
+.lede{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:24px;font-size:13.5px;line-height:1.65;font-style:italic;color:var(--muted)}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);margin:30px 0 10px;font-weight:700}
+h2 .num{color:var(--muted);margin-right:8px}
+h3{font-size:13px;margin:18px 0 6px;font-weight:700}
+p{font-size:13.5px;line-height:1.65;margin-bottom:12px}
+ul,ol{margin:0 0 12px 20px;font-size:13.5px;line-height:1.65}
+li{margin-bottom:7px}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:#1c1713;color:#f5ede8;border-radius:10px;padding:16px;font-size:12px;overflow-x:auto;line-height:1.55;margin:10px 0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.callout{border-left:3px solid var(--accent);background:var(--panel2);border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;font-size:13px;line-height:1.6}
+.callout b{color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+th{text-align:left;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;padding:8px 9px;border-bottom:1px solid var(--line);font-weight:600}
+td{padding:9px;border-bottom:1px solid rgba(0,0,0,.06);vertical-align:top}
+td:last-child{font-weight:600;white-space:nowrap}
+.taxonomy{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.taxonomy span{font-size:11.5px;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:4px 11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.taxonomy span.other{border-color:var(--accent);color:var(--accent)}
+footer{border-top:1px solid var(--line);padding:20px 32px;color:var(--muted);font-size:11.5px;text-align:center}
+
+.subnav{display:flex;align-items:center;gap:1px;flex-wrap:wrap;padding:8px 32px;border-bottom:1px solid var(--line);background:var(--panel2);font-size:11.5px}
+.subnav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.subnav a:hover{background:#fff;color:var(--text)}
+.subnav a.here{color:var(--accent);font-weight:600;background:rgba(255,90,54,.1)}
+.subnav a.home{color:var(--text);font-weight:600}
+.subnav .sep{width:1px;height:13px;background:var(--line);margin:0 8px}
+@media(max-width:700px){.subnav{padding:8px 16px;gap:0}.subnav .sep{display:none}}
+@media(max-width:640px){header{padding:14px 16px}main{padding:20px 16px 40px}pre{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark"><img src="../fitzrovia.png" alt="Fitzrovia" style="width:100%;height:auto;display:block"></div>
+    <div><h1>LLM Feedback Scoring</h1><p>Methodology</p></div>
+  </div>
+</header>
+<nav class="subnav">
+  <a class="home" href="../index.html">← All demos</a>
+  <span class="sep"></span>
+  <a href="../demos/resident-sentiment-intelligence.html">Sentiment</a>
+  <a href="../demos/workorder-triage-predictive-maintenance.html">Triage</a>
+  <a href="../demos/operations-command-center.html">Command Center</a>
+  <a href="../demos/service-recovery-workbench.html">Recovery</a>
+  <a href="../demos/amenity-intelligence-roi.html">Amenity ROI</a>
+  <a href="../demos/sensor-mapping-floorplan.html">Sensors</a>
+  <a href="../demos/integration-architecture-onepager.html">Architecture</a>
+  <span class="sep"></span>
+  <a href="../models/renewal-probability.html">Lab 01</a>
+  <a href="../models/hedonic-pricing.html">Lab 02</a>
+  <a href="../models/llm-scoring.html">Lab 03</a>
+  <a href="llm-scoring-methodology.html" class="here">Methodology</a>
+</nav>
+
+<main>
+  <div class="lede">
+    The "math" behind the LLM layer. Unlike a regression, an LLM scorer has no coefficient table; its rigor comes from the contract around it: a fixed prompt, a fixed output schema, deterministic settings, and measured agreement with human judgment.
+  </div>
+
+  <h2><span class="num">1</span>What it does</h2>
+  <p>Free text in, fixed structure out. Every review, survey verbatim, and ticket description passes through one scoring call and comes back as:</p>
+<pre>{
+  "sentiment": -0.7,
+  "topics": ["elevator", "communication"],
+  "severity": "high",
+  "churn_signal": true,
+  "routing": "property_manager",
+  "summary": "Repeat elevator delays, broken promises, renewal at risk"
+}</pre>
+  <p>These structured fields are what every downstream system consumes. The renewal model (<a href="../models/renewal-probability.html">Lab 01</a>) takes <code>sentiment</code> as a numeric feature. The <a href="../demos/service-recovery-workbench.html">Service Recovery Workbench</a> triggers on <code>churn_signal</code> <i>plus</i> a verified failure. The <a href="../demos/resident-sentiment-intelligence.html">sentiment dashboard</a> aggregates <code>topics</code> into the satisfaction-driver chart. The LLM is a <i>parser of human language into features</i>: the statistics happen downstream.</p>
+
+  <h2><span class="num">2</span>Why an LLM and not a classical sentiment model</h2>
+  <p>Classical sentiment tools (word-list or small-model based) fail on exactly the cases that matter in housing: "love the unit BUT the elevator…" (mixed), sarcasm ("great, third flood this year"), French input, and topic attribution ("slow management": is that maintenance speed or communication?). An LLM handles all four reliably and, critically, can apply <i>operator-specific judgment</i> encoded in the prompt, like the conservative churn rule below.</p>
+
+  <h2><span class="num">3</span>The contract (this is the spec)</h2>
+  <h3>Fixed prompt</h3>
+  <p>The exact system prompt ships in <code>api/score.js</code>. It defines the schema and a <b>closed topic taxonomy</b>: 14 values, so topics aggregate cleanly instead of producing a thousand free-text variants:</p>
+  <div class="taxonomy">
+    <span>elevator</span><span>maintenance_speed</span><span>noise</span><span>staff</span><span>amenities</span><span>billing</span><span>cleanliness</span><span>parking</span><span>pests</span><span>safety</span><span>communication</span><span>rent_value</span><span>move_in_out</span><span class="other">other</span>
+  </div>
+  <p>Plus judgment rules:</p>
+  <ul>
+    <li><code>churn_signal</code> is <code>true</code> <b>only</b> on explicit leaving intent or unresolved repeat failure; not general grumpiness. False positives here waste PM time and erode trust in the system.</li>
+    <li>Ambiguity fails conservative: <code>severity: "low"</code>, <code>churn_signal: false</code>.</li>
+    <li>Non-English input is scored in place (no separate translation step).</li>
+  </ul>
+  <h3>Determinism</h3>
+  <p><code>temperature: 0</code>: the same text always produces the same score. This matters for auditability: a score can be reproduced later by rerunning the same input.</p>
+  <h3>Schema enforcement</h3>
+  <p>The response must be parseable JSON matching the schema; anything else is rejected and retried once, then flagged for human review. In production this uses the API's structured-output/tool-schema feature rather than string parsing.</p>
+
+  <h2><span class="num">4</span>Evaluation: how we know it works</h2>
+  <p>There is no R² for an LLM scorer. The equivalent discipline:</p>
+  <ol>
+    <li><b>Golden set.</b> ~300 real feedback items, hand-labeled by a human; ideally a Fitzrovia PM, since their judgment is the ground truth we want to match.</li>
+    <li><b>Agreement metrics.</b> Measured against that golden set:</li>
+  </ol>
+  <table>
+    <thead><tr><th>Field</th><th>Metric</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td>sentiment</td><td>Mean absolute error vs human score</td><td>≤ 0.20</td></tr>
+      <tr><td>topics</td><td>F1 per topic, frequent topics only</td><td>≥ 0.85</td></tr>
+      <tr><td>churn_signal</td><td>Precision (matters more than recall)</td><td>≥ 0.90</td></tr>
+    </tbody>
+  </table>
+  <p>Precision is the priority on <code>churn_signal</code> for an operational reason: when the system tells a PM a resident is at risk, it must usually be right, or PMs stop opening the alerts.</p>
+  <ol start="3">
+    <li><b>Disagreement review.</b> Every case where the model and human disagree gets read. Systematic misses become prompt rules: e.g. <i>"the app is confusing" is <code>communication</code>, not <code>other</code>."</i></li>
+    <li><b>Drift monitoring.</b> 2% of production scores are routed to a human weekly. If agreement drops (new slang, new issue types, model version change), the golden set grows and the prompt is revised. Every prompt version is stored with its eval scores; prompt changes are treated like code releases.</li>
+  </ol>
+
+  <h2><span class="num">5</span>Cost &amp; latency</h2>
+  <p>Scoring uses a small fast model (Haiku class). A 200-word review ≈ 350 input + 150 output tokens ≈ <b>well under a cent per item</b>. Fitzrovia-scale volume (~1,300 feedback items/month across 2,446 units) costs a few dollars per month. Latency ~1s; the pipeline scores in nightly batches anyway.</p>
+
+  <h2><span class="num">6</span>Privacy</h2>
+  <p>Text sent for scoring is stripped of names, emails and phone numbers first (regex plus a local NER pass). API calls use a no-training / zero-retention configuration. Scores are stored keyed to pseudonymous resident IDs, per the same PIPEDA / Quebec Law 25 posture as the rest of the pipeline.</p>
+
+  <h2><span class="num">7</span>Failure modes, honestly</h2>
+  <ul>
+    <li><b>Taxonomy blind spots.</b> Issues outside the 14 topics land in <code>other</code>; a quarterly review of the <code>other</code> bucket catches emerging categories before they become invisible.</li>
+    <li><b>Long mixed texts.</b> One score per item is coarse; production splits multi-issue texts into clauses and scores each.</li>
+    <li><b>Model version drift.</b> A provider model update can shift scores subtly; the golden set is rerun on every version change before switching.</li>
+    <li><b>It's a component, not an oracle.</b> The LLM proposes; guardrails and PMs dispose. No concession, dispatch, or resident contact happens on an LLM output alone.</li>
+  </ul>
+
+  <div class="callout">
+    <b>See it run:</b> <a href="../models/llm-scoring.html">Model Lab 03</a> shows six precomputed scoring examples (including a French-language ticket and a mixed review) alongside the exact prompt contract described above.
+  </div>
+</main>
+<footer>Fitzrovia · Operational Intelligence Layer: concept documentation</footer>
+</body>
+</html>

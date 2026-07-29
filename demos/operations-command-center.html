@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fitzrovia · Operations Command Center</title>
+<meta name="description" content="Occupancy, renewals, NOI vs budget and staffing across all eight Fitzrovia communities in one pane, with a daily AI operations brief.">
+<link rel="icon" href="../fitzrovia.png" type="image/png">
+<meta property="og:title" content="Fitzrovia · Operations Command Center">
+<meta property="og:description" content="Occupancy, renewals, NOI vs budget and staffing across all eight Fitzrovia communities in one pane, with a daily AI operations brief.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
 :root{
@@ -20,7 +25,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:20p
 .brand p{font-size:11px;color:var(--gold);letter-spacing:.22em;text-transform:uppercase;margin-top:2px}
 .hdr-right{display:flex;align-items:center;gap:12px}
 main{padding:24px 32px;max-width:1500px;margin:0 auto}
-.alerts{display:flex;gap:10px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px}
+.alerts{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
 .alert{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:10px;font-size:12.5px;border:1px solid var(--line);background:var(--panel);cursor:default}
 .alert .ic{font-size:14px}
 .alert.warn{border-color:rgba(168,106,0,.4)}
@@ -63,6 +68,28 @@ tr:hover td{background:rgba(255,90,54,.04)}
 canvas{max-height:240px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-spacing:.08em}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.g2,.g3{grid-template-columns:1fr}}
+
+.subnav{display:flex;align-items:center;gap:1px;flex-wrap:wrap;padding:8px 32px;border-bottom:1px solid var(--line);background:var(--panel2,#fdf5f2);font-size:11.5px}
+.subnav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.subnav a:hover{background:#fff;color:var(--text,var(--ink))}
+.subnav a.here{color:var(--gold,var(--accent,#ff5a36));font-weight:600;background:rgba(255,90,54,.1)}
+.subnav a.home{color:var(--text,var(--ink));font-weight:600}
+.subnav .sep{width:1px;height:13px;background:var(--line);margin:0 8px}
+@media(max-width:700px){.subnav{padding:8px 16px;gap:0}.subnav .sep{display:none}}
+
+@media(max-width:640px){
+  header{padding:14px 16px!important;flex-wrap:wrap;gap:10px}
+  main{padding-left:16px!important;padding-right:16px!important}
+  .kpis{grid-template-columns:1fr 1fr!important;gap:8px}
+  .kpi{padding:11px 12px!important}
+  .kpi .value{font-size:20px!important}
+  .kpi .label{font-size:9.5px!important}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll table{min-width:640px}
+  .controls{width:100%;flex-wrap:wrap}
+  .controls select{flex:1;min-width:140px}
+}
+@media(max-width:420px){.kpis{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -77,33 +104,50 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
   <div class="hdr-right">
   </div>
 </header>
+<nav class="subnav">
+  <a class="home" href="../index.html">← All demos</a>
+  <span class="sep"></span>
+  <a href="resident-sentiment-intelligence.html">Sentiment</a>
+  <a href="workorder-triage-predictive-maintenance.html">Triage</a>
+  <a href="operations-command-center.html" class="here">Command Center</a>
+  <a href="service-recovery-workbench.html">Recovery</a>
+  <a href="amenity-intelligence-roi.html">Amenity ROI</a>
+  <a href="sensor-mapping-floorplan.html">Sensors</a>
+  <a href="integration-architecture-onepager.html">Architecture</a>
+  <span class="sep"></span>
+  <a href="../models/renewal-probability.html">Lab 01</a>
+  <a href="../models/hedonic-pricing.html">Lab 02</a>
+  <a href="../models/llm-scoring.html">Lab 03</a>
+  <a href="../docs/llm-scoring-methodology.html">Methodology</a>
+  </nav>
+
 <main>
   <div class="alerts">
-    <div class="alert crit"><span class="ic">⚠</span>Parker: 38 leases expire in 90d with renewal intent tracking 9pts below target</div>
+    <div class="alert crit"><span class="ic">⚠</span>Parker: 38 leases expire in 90d with renewal intent at 58% (15pts below the 73% target)</div>
     <div class="alert warn"><span class="ic">◔</span>Maddox Cabbagetown: NOI −3.1% vs budget (laundry vendor credits + utilities)</div>
     <div class="alert warn"><span class="ic">✎</span>Sloane: 2 concierge shifts unfilled this weekend</div>
-    <div class="alert good"><span class="ic">↗</span>Elm-Ledbury: renewal rate 78% — new portfolio record</div>
-    <div class="alert good"><span class="ic">↗</span>Loxley Mille Carré: lease-up 94% — 6 months ahead of pro forma</div>
+    <div class="alert good"><span class="ic">↗</span>Elm-Ledbury: renewal intent 78%, highest in the portfolio</div>
+    <div class="alert good"><span class="ic">↗</span>Loxley Mille Carré: lease-up 94%, 6 months ahead of pro forma</div>
   </div>
 
   <div class="ai-note">
-    <div class="hdr">✦ AI Daily Operations Brief — Tuesday, July 7</div>
-    Portfolio occupancy holds at <b>96.1%</b> with NOI tracking <b>+1.8% vs budget</b> YTD. The single biggest lever this quarter is <b>Parker renewals</b>: 38 expirations in 90 days against soft intent — each point of renewal recovered is worth ≈<b>$41k annualized</b> (turn cost + vacancy + re-lease spread). Suggested play: pair the elevator-timeline announcement with a targeted renewal incentive for floors 15+ (modeled +11pt intent lift). Staffing: weekend concierge gap at Sloane can be covered by cross-trained staff from Elm-Ledbury (2 volunteers flagged in scheduling system).
+    <div class="hdr">✦ AI Daily Operations Brief: Tuesday, July 7</div>
+    Portfolio occupancy holds at <b>96.0%</b> with NOI tracking <b>+1.8% vs budget</b> YTD ($480k favourable on a $26.49M budget). The single biggest lever this quarter is <b>Parker renewals</b>: 38 expirations in 90 days against soft intent, each point of renewal recovered is worth ≈<b>$41k annualized</b> (turn cost + vacancy + re-lease spread). Suggested play: pair the elevator-timeline announcement with a targeted renewal incentive for floors 15+ (modeled +11pt intent lift). Staffing: weekend concierge gap at Sloane can be covered by cross-trained staff from Elm-Ledbury (2 volunteers flagged in scheduling system).
   </div>
 
   <div class="kpis">
-    <div class="kpi"><div class="label">Occupancy</div><div class="value">96.1%</div><div class="delta up">+0.4 vs June</div></div>
+    <div class="kpi"><div class="label">Occupancy</div><div class="value">96.0%</div><div class="delta up">+0.3 vs June</div></div>
     <div class="kpi"><div class="label">Leased (incl. future)</div><div class="value">97.3%</div><div class="delta up">+0.6 vs June</div></div>
     <div class="kpi"><div class="label">Renewal Rate (T90)</div><div class="value">71%</div><div class="delta flat">Target 73%</div></div>
-    <div class="kpi"><div class="label">Blended Avg Rent</div><div class="value">$2,741</div><div class="delta up">+3.2% YoY</div></div>
-    <div class="kpi"><div class="label">NOI vs Budget YTD</div><div class="value">+1.8%</div><div class="delta up">$1.24M favourable</div></div>
+    <div class="kpi"><div class="label">Blended Avg Rent</div><div class="value">$2,572</div><div class="delta up">+3.2% YoY</div></div>
+    <div class="kpi"><div class="label">NOI vs Budget YTD</div><div class="value">+1.8%</div><div class="delta up">$480k favourable</div></div>
     <div class="kpi"><div class="label">Staffing Coverage</div><div class="value">97%</div><div class="delta flat">4 open shifts / 7d</div></div>
   </div>
 
   <div class="grid g2">
     <div class="card">
-      <h2>NOI — Budget vs Actual</h2>
-      <div class="sub">Portfolio monthly NOI ($M) · FY2026</div>
+      <h2>NOI: Budget vs Actual</h2>
+      <div class="sub">Portfolio monthly NOI ($M) · FY2026 · YTD actual $26.97M vs $26.49M budget (+$480k)</div>
       <canvas id="noiChart"></canvas>
     </div>
     <div class="card">
@@ -115,19 +159,22 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
 
   <div class="card">
     <h2>Community Operations Grid</h2>
-    <div class="sub">One row per community · sorted by attention needed</div>
+    <div class="sub">One row per community · sorted by attention needed · 2,446 units · 140 open work orders · unit-weighted avg rent $2,572</div>
+    <div class="table-scroll">
     <table>
-      <thead><tr><th>Community</th><th>Occupancy</th><th>Avg Rent</th><th>Expiring 90d</th><th>Renewal Intent</th><th>NOI vs Budget</th><th>Open WOs</th><th>Staffing</th><th>Status</th></tr></thead>
+      <thead><tr><th scope="col">Community</th><th scope="col">Occupancy</th><th scope="col">Avg Rent</th><th scope="col">Expiring 90d</th><th scope="col">Renewal Intent</th><th scope="col">NOI vs Budget</th><th scope="col">Open WOs</th><th scope="col">Staffing</th><th scope="col">Status</th></tr></thead>
       <tbody id="grid"></tbody>
     </table>
+    </div>
+    <div class="bsub" style="margin-top:12px;line-height:1.6"><b>Status key:</b> <b style="color:var(--red)">Action Needed</b>: renewal intent or NOI materially off plan, intervention this week. <b style="color:var(--amber)">Watch</b>: one metric drifting, review at the weekly. <b style="color:var(--amber)">Seasonal Turn</b>: inside a concentrated move-out window; staffing and vendor load are the constraint. <b style="color:var(--green)">Lease-Up</b>: still in initial absorption, measured against pro forma rather than budget. <b style="color:var(--green)">Healthy</b>: on or ahead of plan.</div>
   </div>
 
   <div class="grid g3">
     <div class="card">
-      <h2>Renewal Pipeline — Next 90 Days</h2>
+      <h2>Renewal Pipeline: Next 90 Days</h2>
       <div class="sub">Portfolio-wide funnel</div>
       <div id="funnel"></div>
-      <div class="bsub" style="margin-top:10px;line-height:1.5">AI note: 41 "undecided" residents have positive sentiment + no rent-burden signals — highest-yield outreach cohort. Personalized renewal drafts ready for PM review.</div>
+      <div class="bsub" style="margin-top:10px;line-height:1.5">AI note: 41 "undecided" residents have positive sentiment + no rent-burden signals, the highest-yield outreach cohort. Personalized renewal drafts ready for PM review.</div>
     </div>
     <div class="card">
       <h2>Leasing Velocity</h2>
@@ -135,8 +182,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
       <canvas id="velChart"></canvas>
     </div>
     <div class="card">
-      <h2>Staffing Board — Next 7 Days</h2>
-      <div class="sub">Open shifts & coverage plan</div>
+      <h2>Staffing Board</h2>
+      <div class="sub">Open shifts next 7 days · plus scheduled turn week</div>
       <div id="staff"></div>
     </div>
   </div>
@@ -167,7 +214,7 @@ document.getElementById('grid').innerHTML=GRID.map(b=>{
 
 const FUNNEL=[
  {l:'Expiring in 90d',v:192,w:100},{l:'Contacted',v:171,w:89},{l:'Intent: Renew',v:118,w:61},
- {l:'Undecided',v:41,w:21},{l:'Intent: Leave',v:12,w:6},{l:'Renewed (signed)',v:96,w:50}
+ {l:'Undecided',v:41,w:21},{l:'Intent: Leave',v:12,w:6},{l:'Signed so far (of 118)',v:96,w:50}
 ];
 document.getElementById('funnel').innerHTML=FUNNEL.map(f=>
  `<div class="funnel-step"><div class="fl">${f.l}</div><div class="fbar" style="width:${f.w}%">${f.v}</div></div>`).join('');
@@ -176,8 +223,8 @@ const STAFF=[
  {r:'Concierge · Sloane',s:'Sat 3–11pm',plan:'crit',planL:'Unfilled',fix:'2 Elm-Ledbury volunteers flagged'},
  {r:'Concierge · Sloane',s:'Sun 3–11pm',plan:'crit',planL:'Unfilled',fix:'Same coverage pair available'},
  {r:'Maint. Tech · Maddox Tyndall',s:'Wed 8–4',plan:'watch',planL:'Pending',fix:'Float tech J. Rivera offered shift'},
- {r:'Leasing · Loxley Mille Carré',s:'Thu 10–6',plan:'watch',planL:'Pending',fix:'Bilingual req — 1 candidate confirmed by 5pm'},
- {r:'Cleaning · Waverley (turn week)',s:'Aug 28–31',plan:'ok',planL:'Planned',fix:'Vendor surge crew booked — 44 turns scheduled'}
+ {r:'Leasing · Loxley Mille Carré',s:'Thu 10–6',plan:'watch',planL:'Pending',fix:'Bilingual req: 1 candidate confirmed by 5pm'},
+ {r:'Cleaning · Waverley (turn week)',s:'Aug 28–31',plan:'ok',planL:'Planned',fix:'Vendor surge crew booked, 11 confirmed move-outs'}
 ];
 document.getElementById('staff').innerHTML=STAFF.map(s=>
  `<div class="staff-row"><div><div style="font-weight:600">${s.r}</div><div class="bsub">${s.s} · ${s.fix}</div></div>
@@ -186,13 +233,13 @@ document.getElementById('staff').innerHTML=STAFF.map(s=>
 const gridC='rgba(0,0,0,.06)',tickC='#7a736c';
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 new Chart(document.getElementById('noiChart'),{type:'bar',data:{labels:M,datasets:[
- {label:'Budget',data:[5.9,5.9,6.0,6.0,6.1,6.1,6.2,6.2,6.2,6.3,6.3,6.3],backgroundColor:'rgba(122,115,108,.35)',borderRadius:3},
- {label:'Actual',data:[6.0,6.1,6.05,6.15,6.2,6.25,6.3,null,null,null,null,null],backgroundColor:'#ff5a36',borderRadius:3},
- {label:'Forecast',data:[null,null,null,null,null,null,null,6.32,6.3,6.38,6.4,6.42],backgroundColor:'rgba(255,90,54,.35)',borderRadius:3}]},
+ {label:'Budget',data:[3.72,3.74,3.76,3.78,3.81,3.83,3.85,3.87,3.88,3.90,3.92,3.95],backgroundColor:'rgba(122,115,108,.35)',borderRadius:3},
+ {label:'Actual',data:[3.78,3.80,3.82,3.85,3.88,3.90,3.94,null,null,null,null,null],backgroundColor:'#ff5a36',borderRadius:3},
+ {label:'Forecast',data:[null,null,null,null,null,null,null,3.96,3.98,4.01,4.03,4.06],backgroundColor:'rgba(255,90,54,.35)',borderRadius:3}]},
  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tickC,boxWidth:12,font:{size:11}}}},
- scales:{x:{ticks:{color:tickC},grid:{display:false}},y:{min:5.4,ticks:{color:tickC,callback:v=>'$'+v+'M'},grid:{color:gridC}}}}});
+ scales:{x:{ticks:{color:tickC},grid:{display:false}},y:{min:3.4,ticks:{color:tickC,callback:v=>'$'+v.toFixed(2)+'M'},grid:{color:gridC}}}}});
 new Chart(document.getElementById('occChart'),{type:'line',data:{labels:['Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul'],datasets:[
- {label:'Occupied',data:[94.8,95.0,95.2,95.1,95.3,95.4,95.6,95.7,95.8,95.9,95.7,96.1],borderColor:'#ff5a36',backgroundColor:'rgba(255,90,54,.08)',fill:true,tension:.35,borderWidth:2.5,pointRadius:0},
+ {label:'Occupied',data:[94.8,95.0,95.2,95.1,95.3,95.4,95.6,95.7,95.8,95.9,95.7,96.0],borderColor:'#ff5a36',backgroundColor:'rgba(255,90,54,.08)',fill:true,tension:.35,borderWidth:2.5,pointRadius:0},
  {label:'Leased',data:[95.9,96.1,96.2,96.2,96.4,96.5,96.6,96.8,96.9,97.0,96.7,97.3],borderColor:'#135fc2',tension:.35,borderWidth:1.5,borderDash:[4,3],pointRadius:0}]},
  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tickC,boxWidth:12,font:{size:11}}}},
  scales:{x:{ticks:{color:tickC},grid:{color:gridC}},y:{min:93,max:99,ticks:{color:tickC,callback:v=>v+'%'},grid:{color:gridC}}}}});

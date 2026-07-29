@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fitzrovia · Amenity Level — Sensor & Data-Source Mapping</title>
+<title>Fitzrovia · Amenity Level: Sensor & Data-Source Mapping</title>
+<meta name="description" content="How fob readers, WiFi access points, occupancy sensors and power submeters map to physical amenity spaces, and how commissioning actually works.">
+<link rel="icon" href="../fitzrovia.png" type="image/png">
+<meta property="og:title" content="Fitzrovia · Sensor & Data-Source Map">
+<meta property="og:description" content="How fob readers, WiFi access points, occupancy sensors and power submeters map to physical amenity spaces, and how commissioning actually works.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
 <style>
 :root{
   --bg:#ffffff; --panel:#ffffff; --panel2:#fdf5f2; --line:#eee4df;
@@ -43,6 +48,29 @@ td{padding:7px 8px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:top}
 .step .t b{color:var(--gold)}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-spacing:.08em}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}
+@media(max-width:640px){.plan-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.plan-scroll svg{min-width:680px}}
+
+.subnav{display:flex;align-items:center;gap:1px;flex-wrap:wrap;padding:8px 32px;border-bottom:1px solid var(--line);background:var(--panel2,#fdf5f2);font-size:11.5px}
+.subnav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.subnav a:hover{background:#fff;color:var(--text,var(--ink))}
+.subnav a.here{color:var(--gold,var(--accent,#ff5a36));font-weight:600;background:rgba(255,90,54,.1)}
+.subnav a.home{color:var(--text,var(--ink));font-weight:600}
+.subnav .sep{width:1px;height:13px;background:var(--line);margin:0 8px}
+@media(max-width:700px){.subnav{padding:8px 16px;gap:0}.subnav .sep{display:none}}
+
+@media(max-width:640px){
+  header{padding:14px 16px!important;flex-wrap:wrap;gap:10px}
+  main{padding-left:16px!important;padding-right:16px!important}
+  .kpis{grid-template-columns:1fr 1fr!important;gap:8px}
+  .kpi{padding:11px 12px!important}
+  .kpi .value{font-size:20px!important}
+  .kpi .label{font-size:9.5px!important}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll table{min-width:640px}
+  .controls{width:100%;flex-wrap:wrap}
+  .controls select{flex:1;min-width:140px}
+}
+@media(max-width:420px){.kpis{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -51,15 +79,32 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
     <div class="mark"><img src="../fitzrovia.png" alt="Fitzrovia" style="width:100%;height:auto;display:block"></div>
     <div>
       <h1>Fitzrovia</h1>
-      <p>Amenity Level · Sensor & Data-Source Map</p>
+      <p>Elm-Ledbury · Sensor & Data-Source Map</p>
     </div>
   </div>
 </header>
+<nav class="subnav">
+  <a class="home" href="../index.html">← All demos</a>
+  <span class="sep"></span>
+  <a href="resident-sentiment-intelligence.html">Sentiment</a>
+  <a href="workorder-triage-predictive-maintenance.html">Triage</a>
+  <a href="operations-command-center.html">Command Center</a>
+  <a href="service-recovery-workbench.html">Recovery</a>
+  <a href="amenity-intelligence-roi.html">Amenity ROI</a>
+  <a href="sensor-mapping-floorplan.html" class="here">Sensors</a>
+  <a href="integration-architecture-onepager.html">Architecture</a>
+  <span class="sep"></span>
+  <a href="../models/renewal-probability.html">Lab 01</a>
+  <a href="../models/hedonic-pricing.html">Lab 02</a>
+  <a href="../models/llm-scoring.html">Lab 03</a>
+  <a href="../docs/llm-scoring-methodology.html">Methodology</a>
+  </nav>
+
 <main>
   <div class="grid">
     <div class="card">
-      <h2>Level 3 — Amenity Floor (illustrative)</h2>
-      <div class="sub">Every data source is a physical point with a known location. The mapping table is what turns raw logs into "the gym was used."</div>
+      <h2>Level 3: Amenity Floor · Elm-Ledbury (illustrative)</h2>
+      <div class="sub">Every data source is a physical point with a known location. The mapping table is what turns raw logs into "the gym was used." These are the same eight amenities scored in <a href="amenity-intelligence-roi.html" style="color:var(--gold)">Amenity Intelligence &amp; Design ROI →</a></div>
       <div class="legend">
         <span><span class="sw" style="background:var(--gold)"></span>Fob reader (existing)</span>
         <span><span class="sw" style="background:var(--blue)"></span>WiFi AP + coverage</span>
@@ -67,10 +112,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
         <span><span class="sw" style="background:var(--red)"></span>Power submeter (new)</span>
         <span><span class="sw" style="background:var(--purple)"></span>Bookable via RentCafe</span>
       </div>
+      <div class="plan-scroll">
       <svg viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg">
         <!-- corridor -->
         <rect x="40" y="240" width="820" height="80" fill="#ffffff" stroke="#e3d7d1" stroke-width="1.5"/>
-        <text x="450" y="285" text-anchor="middle" class="room-sub" style="font-size:11px;letter-spacing:.2em">CORRIDOR — ELEVATOR LOBBY</text>
+        <text x="450" y="285" text-anchor="middle" class="room-sub" style="font-size:11px;letter-spacing:.2em">CORRIDOR · ELEVATOR LOBBY</text>
         <!-- Rooms top row -->
         <rect x="40" y="40" width="260" height="200" fill="#fdf5f2" stroke="#e3d7d1" stroke-width="1.5"/>
         <text x="60" y="70" class="room-label">Fitness Centre</text>
@@ -146,32 +192,44 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
         <circle cx="845" cy="60" r="7" fill="#7c3aed"/>
         <circle cx="845" cy="340" r="7" fill="#7c3aed"/>
       </svg>
+      </div>
     </div>
     <div>
       <div class="card">
         <h2>The Mapping Table</h2>
-        <div class="sub">This small lookup table is the entire trick — it converts device IDs in raw logs into named spaces</div>
+        <div class="sub">This small lookup table is the entire trick: it converts device IDs in raw logs into named spaces. All 18 devices on the plan are listed; nothing is measured that isn't mapped.</div>
+        <div class="table-scroll">
         <table>
-          <thead><tr><th>Device ID</th><th>Type</th><th>Maps To</th><th>Measures</th></tr></thead>
+          <thead><tr><th scope="col">Device ID</th><th scope="col">Type</th><th scope="col">Maps To</th><th scope="col">Measures</th></tr></thead>
           <tbody>
+            <tr><td>R-13</td><td><span class="tag t-fob">FOB</span></td><td>Amenity floor entry (from elevator lobby)</td><td>Floor-level footfall; denominator for corridor-bleed discount</td></tr>
             <tr><td>R-14</td><td><span class="tag t-fob">FOB</span></td><td>Fitness Centre door</td><td>Entries, unique users, time-of-day</td></tr>
+            <tr><td>R-15</td><td><span class="tag t-fob">FOB</span></td><td>Party / Dining door</td><td>Entries during booked windows (attendance vs booking)</td></tr>
+            <tr><td>R-16</td><td><span class="tag t-fob">FOB</span></td><td>Golf Sim door</td><td>Entries; cross-checked against PM-03 rig power</td></tr>
             <tr><td>R-17</td><td><span class="tag t-fob">FOB</span></td><td>Pool door</td><td>Entries, unique users</td></tr>
+            <tr><td>R-18</td><td><span class="tag t-fob">FOB</span></td><td>Pet Spa door</td><td>Entries; queue inference from inter-arrival gaps</td></tr>
+            <tr><td>AP-06</td><td><span class="tag t-wifi">WIFI</span></td><td>West corridor (Fitness + Pool approach)</td><td>Pass-through baseline, used to subtract corridor bleed</td></tr>
             <tr><td>AP-07</td><td><span class="tag t-wifi">WIFI</span></td><td>Co-working zone</td><td>Device count / 15 min, dwell time</td></tr>
+            <tr><td>AP-08</td><td><span class="tag t-wifi">WIFI</span></td><td>Playroom + Pet Spa zone</td><td>Device count / 15 min; corroborates OS-03</td></tr>
+            <tr><td>OS-02</td><td><span class="tag t-occ">SENSOR</span></td><td>Golf Sim</td><td>Presence vs booking vs rig power (three-way check)</td></tr>
             <tr><td>OS-03</td><td><span class="tag t-occ">SENSOR</span></td><td>Kids' Playroom</td><td>People count (doorless room)</td></tr>
             <tr><td>OS-04</td><td><span class="tag t-occ">SENSOR</span></td><td>Media Room</td><td>Presence during bookings (no-show detection)</td></tr>
             <tr><td>PM-01</td><td><span class="tag t-pwr">POWER</span></td><td>Treadmill bank</td><td>Sessions (>200W ≥ 10 min) + kWh cost</td></tr>
             <tr><td>PM-02</td><td><span class="tag t-pwr">POWER</span></td><td>Pool pump</td><td>Run-hours → energy cost → cost/use</td></tr>
             <tr><td>PM-03</td><td><span class="tag t-pwr">POWER</span></td><td>Golf sim rig</td><td>True sessions (can't be tailgated)</td></tr>
-            <tr><td>RC-311</td><td><span class="tag t-book">BOOKING</span></td><td>Party Room (RentCafe)</td><td>Bookings vs actual attendance (vs OS/fob)</td></tr>
+            <tr><td>RC-311</td><td><span class="tag t-book">BOOKING</span></td><td>Party / Dining Room (RentCafe)</td><td>Bookings vs actual attendance (vs R-15 / OS)</td></tr>
+            <tr><td>RC-312</td><td><span class="tag t-book">BOOKING</span></td><td>Golf Sim (RentCafe)</td><td>Bookings vs OS-02 presence vs PM-03 power</td></tr>
+            <tr><td>RC-313</td><td><span class="tag t-book">BOOKING</span></td><td>Media Room (RentCafe)</td><td>Bookings vs OS-04 presence (no-show rate)</td></tr>
           </tbody>
         </table>
+        </div>
       </div>
       <div class="card">
-        <h2>How the map gets built — commissioning</h2>
+        <h2>How the map gets built: commissioning</h2>
         <div class="sub">One afternoon per building, done once</div>
         <div class="step"><div class="n">1</div><div class="t"><b>Export the device list.</b> The access-control system already has reader IDs; the WiFi controller lists APs; both usually have location names that are stale or vague ("DOOR_3F_02").</div></div>
         <div class="step"><div class="n">2</div><div class="t"><b>Walk-test.</b> Walk the floor with a test fob and a phone: badge every reader, note timestamp → match to the log → confirm which physical door each ID is. For WiFi, stand in each zone and watch which AP your test device associates to.</div></div>
-        <div class="step"><div class="n">3</div><div class="t"><b>Record coverage overlap.</b> Where AP circles overlap (corridor bleed), assign a primary zone and discount rule — e.g., devices seen by AP-07 for &lt;5 min are corridor pass-through, not lounge users.</div></div>
+        <div class="step"><div class="n">3</div><div class="t"><b>Record coverage overlap.</b> Where AP circles overlap (corridor bleed), assign a primary zone and discount rule: e.g., devices seen by AP-07 for &lt;5 min are corridor pass-through, not lounge users.</div></div>
         <div class="step"><div class="n">4</div><div class="t"><b>Save as the mapping table.</b> From then on, every raw event (reader R-14, 07:14, credential #8812) auto-resolves to "gym entry, 7am, resident of unit X (pseudonymized)."</div></div>
         <div class="step"><div class="n">5</div><div class="t"><b>Cross-validate sources.</b> Booking says party room reserved 7–10pm; fob shows 1 entry; sensor shows 0 occupancy after 8pm → no-show detected. Disagreement between sources is itself signal.</div></div>
       </div>

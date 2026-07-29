@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fitzrovia · Work-Order Triage & Predictive Maintenance</title>
+<meta name="description" content="Every maintenance request auto-categorised, prioritised and matched to a technician with a visible rationale, plus asset failure risk before things break.">
+<link rel="icon" href="../fitzrovia.png" type="image/png">
+<meta property="og:title" content="Fitzrovia · Work-Order Triage & Predictive Maintenance">
+<meta property="og:description" content="Every maintenance request auto-categorised, prioritised and matched to a technician with a visible rationale, plus asset failure risk before things break.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
 :root{
@@ -74,6 +79,28 @@ canvas{max-height:230px}
 .tab.active{background:rgba(255,90,54,.12);border-color:var(--gold);color:var(--gold);font-weight:600}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-spacing:.08em}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+
+.subnav{display:flex;align-items:center;gap:1px;flex-wrap:wrap;padding:8px 32px;border-bottom:1px solid var(--line);background:var(--panel2,#fdf5f2);font-size:11.5px}
+.subnav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.subnav a:hover{background:#fff;color:var(--text,var(--ink))}
+.subnav a.here{color:var(--gold,var(--accent,#ff5a36));font-weight:600;background:rgba(255,90,54,.1)}
+.subnav a.home{color:var(--text,var(--ink));font-weight:600}
+.subnav .sep{width:1px;height:13px;background:var(--line);margin:0 8px}
+@media(max-width:700px){.subnav{padding:8px 16px;gap:0}.subnav .sep{display:none}}
+
+@media(max-width:640px){
+  header{padding:14px 16px!important;flex-wrap:wrap;gap:10px}
+  main{padding-left:16px!important;padding-right:16px!important}
+  .kpis{grid-template-columns:1fr 1fr!important;gap:8px}
+  .kpi{padding:11px 12px!important}
+  .kpi .value{font-size:20px!important}
+  .kpi .label{font-size:9.5px!important}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll table{min-width:640px}
+  .controls{width:100%;flex-wrap:wrap}
+  .controls select{flex:1;min-width:140px}
+}
+@media(max-width:420px){.kpis{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -86,18 +113,35 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
     </div>
   </div>
 </header>
+<nav class="subnav">
+  <a class="home" href="../index.html">← All demos</a>
+  <span class="sep"></span>
+  <a href="resident-sentiment-intelligence.html">Sentiment</a>
+  <a href="workorder-triage-predictive-maintenance.html" class="here">Triage</a>
+  <a href="operations-command-center.html">Command Center</a>
+  <a href="service-recovery-workbench.html">Recovery</a>
+  <a href="amenity-intelligence-roi.html">Amenity ROI</a>
+  <a href="sensor-mapping-floorplan.html">Sensors</a>
+  <a href="integration-architecture-onepager.html">Architecture</a>
+  <span class="sep"></span>
+  <a href="../models/renewal-probability.html">Lab 01</a>
+  <a href="../models/hedonic-pricing.html">Lab 02</a>
+  <a href="../models/llm-scoring.html">Lab 03</a>
+  <a href="../docs/llm-scoring-methodology.html">Methodology</a>
+  </nav>
+
 <main>
   <div class="ai-note">
-    <div class="hdr">✦ AI Morning Triage — 42 new items processed overnight</div>
-    All 42 incoming requests were auto-categorized, prioritized, and matched to technicians in <b>1.8s avg</b>. Three items flagged for human review: a possible <b>water-ingress pattern at Marlow</b> (4 related tickets, floors 8–10 stack — plumbing riser suspected, bundled into WO-8841), and two ambiguous descriptions routed to the queue with clarifying questions auto-sent to residents. Predictive watch: <b>Elevator #2 at Parker</b> failure probability crossed 70% — parts lead time is 3 weeks, recommend ordering today.
+    <div class="hdr">✦ AI Morning Triage: 42 new items processed overnight</div>
+    All 42 incoming requests were auto-categorized, prioritized, and matched to technicians in <b>1.8s avg</b>. Three items flagged for human review: a possible <b>water-ingress pattern at Marlow</b> (4 related tickets, floors 8–10 stack: plumbing riser suspected, bundled into WO-8841), and two ambiguous descriptions routed to the queue with clarifying questions auto-sent to residents. Predictive watch: <b>Elevator #2 at Parker</b> failure probability crossed 70%: parts lead time is 3 weeks, recommend ordering today.
   </div>
 
   <div class="kpis">
-    <div class="kpi"><div class="label">Open Work Orders</div><div class="value">147</div><div class="delta up">−18% vs last month</div></div>
+    <div class="kpi"><div class="label">Open Work Orders</div><div class="value">140</div><div class="delta up">−18% vs last month</div></div>
     <div class="kpi"><div class="label">Auto-Triaged Today</div><div class="value">42<span style="font-size:15px;color:var(--muted)">/42</span></div><div class="delta up">100% · 3 flagged for review</div></div>
     <div class="kpi"><div class="label">Median Time to Resolve</div><div class="value">2.1<span style="font-size:15px;color:var(--muted)"> days</span></div><div class="delta up">was 3.4 before AI triage</div></div>
     <div class="kpi"><div class="label">SLA Compliance</div><div class="value">94%</div><div class="delta flat">4 at-risk today</div></div>
-    <div class="kpi"><div class="label">Predicted Failures Averted</div><div class="value">11</div><div class="delta up">~$78k est. avoided cost YTD</div></div>
+    <div class="kpi"><div class="label">Predicted Failures Averted</div><div class="value">11</div><div class="delta up">~$78k modeled avoided cost YTD</div></div>
   </div>
 
   <div class="grid g2">
@@ -111,13 +155,15 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
           <div class="tab" data-f="review" onclick="setTab(this)">Needs Review (3)</div>
         </div>
         <div class="detail" id="detail"></div>
+        <div class="table-scroll">
         <table>
-          <thead><tr><th>WO</th><th>Community · Unit</th><th>Request</th><th>Priority</th><th>Assigned</th><th>SLA</th></tr></thead>
+          <thead><tr><th scope="col">WO</th><th scope="col">Community · Unit</th><th scope="col">Request</th><th scope="col">Priority</th><th scope="col">Assigned</th><th scope="col">SLA</th></tr></thead>
           <tbody id="queue"></tbody>
         </table>
+        </div>
       </div>
       <div class="card">
-        <h2>Volume by Category — 6 Months</h2>
+        <h2>Volume by Category: 6 Months</h2>
         <div class="sub">Stacked monthly work orders · portfolio-wide</div>
         <canvas id="volChart"></canvas>
       </div>
@@ -140,13 +186,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
 
 <script>
 const WOS=[
- {id:'WO-8847',b:'Parker · Unit 2214',req:'No heat in unit — resident reports 16°C overnight',cat:'HVAC',p:'p1',pl:'P1 · Urgent',tech:'M. Okafor (HVAC)',sla:'4h · 2h 10m left',slac:'sla-warn',review:false,
-  rationale:'Habitability issue (heat) + vulnerable-hours report + temperature below city bylaw minimum (21°C). Keywords matched: "no heat", "overnight". Resident is on churn watchlist — resolution speed affects renewal.',
-  plan:'Dispatch M. Okafor (on-site at Parker until 3pm, HVAC certified, 4.9 rating on similar jobs). Fan-coil unit in this stack serviced 2× in 90 days — if third fault, escalate to riser inspection (see PM watchlist).',
-  parts:'Likely: thermostat or FCU valve. Both in Parker storage (verified stock: 3 valves, 2 stats).'},
+ {id:'WO-8847',b:'Parker · Unit 2214',req:'No cooling: unit at 31°C during heat warning',cat:'HVAC',p:'p1',pl:'P1 · Urgent',tech:'M. Okafor (HVAC)',sla:'4h · 2h 10m left',slac:'sla-warn',review:false,
+  rationale:'Habitability issue during an active heat warning: 31°C indoor exceeds the 26°C cooling standard for the building. Keywords matched: "no A/C", "won\'t cool". Resident is on the churn watchlist; resolution speed affects renewal.',
+  plan:'Dispatch M. Okafor (on-site at Parker until 3pm, HVAC certified, 4.9 rating on similar jobs). Fan-coil unit in this stack serviced 2× in 90 days; if third fault, escalate to riser inspection (see PM watchlist).',
+  parts:'Likely: condensate blockage or thermostat fault. Both serviceable from Parker storage (verified stock: 3 valves, 2 stats).'},
  {id:'WO-8846',b:'Elm-Ledbury · Amenity',req:'Pool pump making grinding noise, water slightly cloudy',cat:'Amenity / Mechanical',p:'p1',pl:'P1 · Urgent',tech:'Vendor: AquaTech (PO auto-drafted)',sla:'8h · 6h 40m left',slac:'sla-ok',review:false,
-  rationale:'Amenity closure risk + health-code implication (water clarity). Pool is #2 satisfaction driver at Elm-Ledbury — closure would be high-visibility. Auto-drafted vendor PO pending PM approval.',
-  plan:'AquaTech under contract, 4h response SLA. Close pool preemptively? AI suggests yes — draft resident notice attached.',
+  rationale:'Amenity closure risk + health-code implication (water clarity). Pool is #2 satisfaction driver at Elm-Ledbury; closure would be high-visibility. Auto-drafted vendor PO pending PM approval.',
+  plan:'AquaTech under contract, 4h response SLA. Close pool preemptively? AI suggests yes; draft resident notice attached.',
   parts:'Impeller bearing suspected (pump is 4.2 yrs old, same failure at Sloane pump 2024).'},
  {id:'WO-8845',b:'Maddox Tyndall · P2 Garage',req:'Garage door stuck open again, 6th report this week',cat:'Building Systems',p:'p1',pl:'P1 · Urgent',tech:'Vendor: GateWorks',sla:'6h · BREACH RISK',slac:'sla-breach',review:false,
   rationale:'Security exposure (door open) + repeat fault (6× in 7 days) + correlates with predictive watchlist asset (motor drawing 2.3× rated current). Recommend full motor replacement, not another reset.',
@@ -154,32 +200,32 @@ const WOS=[
   parts:'Motor: 5-day lead from GateWorks. Interim: assign overnight patrol pass-by (auto-request drafted).'},
  {id:'WO-8844',b:'Marlow · Unit 1008',req:'Water stain spreading on bathroom ceiling',cat:'Plumbing',p:'p2',pl:'P2 · High',tech:'J. Silva (Plumbing)',sla:'24h · 19h left',slac:'sla-ok',review:true,
   rationale:'FLAGGED: 4th water-related ticket in the 08 stack (floors 8–10) in 12 days. Pattern suggests riser leak, not isolated unit issues. Bundled as WO-8841 parent. Human review requested before opening walls.',
-  plan:'Inspect riser access on floor 10 first (least invasive). If confirmed, scope full riser repair — AI drafted vendor RFQ to 3 plumbing contractors.',
+  plan:'Inspect riser access on floor 10 first (least invasive). If confirmed, scope full riser repair; AI drafted vendor RFQ to 3 plumbing contractors.',
   parts:'TBD pending inspection.'},
  {id:'WO-8843',b:'Sloane · Unit 715',req:'Dishwasher not draining',cat:'Appliance',p:'p3',pl:'P3 · Standard',tech:'R. Chen (General)',sla:'72h · 68h left',slac:'sla-ok',review:false,
-  rationale:'Standard appliance fault, no habitability impact. Resident selected preferred window (Thu AM) via chatbot. Same model had drain-pump recall — serial checked: not affected.',
+  rationale:'Standard appliance fault, no habitability impact. Resident selected preferred window (Thu AM) via chatbot. Same model had drain-pump recall; serial checked: not affected.',
   plan:'Thu 9–11am visit confirmed with resident automatically.',
   parts:'Drain pump in central stock if needed.'},
- {id:'WO-8842',b:'Waverley · Unit 507',req:'Billing dispute — charged for wall repair after move-out notice',cat:'Admin (rerouted)',p:'p4',pl:'Rerouted',tech:'→ Resident Services',sla:'—',slac:'sla-ok',review:true,
-  rationale:'FLAGGED: Not a maintenance issue — AI rerouted to Resident Services and linked to the open billing dispute for this unit (also on churn watchlist). Prevents a wasted tech dispatch.',
-  plan:'Resident Services to respond with clarified statement; template drafted.',parts:'—'},
- {id:'WO-8841',b:'Marlow · Floors 8–10',req:'PARENT: Suspected riser leak — 4 bundled tickets',cat:'Plumbing',p:'p2',pl:'P2 · High',tech:'J. Silva + vendor RFQ',sla:'24h · 19h left',slac:'sla-ok',review:true,
-  rationale:'FLAGGED: AI-created parent work order bundling WO-8844, WO-8838, WO-8831, WO-8827. Estimated single-repair saving vs 4 separate callouts: ~$3,400. Awaiting PM approval to proceed as bundle.',
+ {id:'WO-8842',b:'Waverley · Unit 507',req:'Billing dispute: charged $85 for wall repair on renewal statement',cat:'Admin (rerouted)',p:'p4',pl:'Rerouted',tech:'→ Resident Services',sla:'N/A',slac:'sla-ok',review:true,
+  rationale:'FLAGGED: Not a maintenance issue; AI rerouted to Resident Services and linked to the open billing dispute for this unit (also on churn watchlist, lease expires Aug 31). Prevents a wasted tech dispatch.',
+  plan:'Resident Services to respond with clarified statement; template drafted.',parts:'N/A'},
+ {id:'WO-8841',b:'Marlow · Floors 8–10',req:'PARENT: Suspected riser leak, 4 bundled tickets',cat:'Plumbing',p:'p2',pl:'P2 · High',tech:'J. Silva + vendor RFQ',sla:'24h · 19h left',slac:'sla-ok',review:true,
+  rationale:'FLAGGED: AI-created parent work order bundling WO-8844, WO-8833, WO-8831, WO-8827. Estimated single-repair saving vs 4 separate callouts: ~$3,400. Awaiting PM approval to proceed as bundle.',
   plan:'Riser inspection → scope → single vendor engagement. All 4 residents notified with one coordinated message (draft ready).',parts:'TBD.'},
  {id:'WO-8840',b:'Maddox Cabbagetown · Laundry',req:'Washer #3 error code E11, out of service',cat:'Appliance',p:'p2',pl:'P2 · High',tech:'Vendor: Coinamatic',sla:'48h · SLA BREACHED',slac:'sla-breach',review:false,
-  rationale:'Vendor SLA breached (48h passed). 4 of 8 machines now down at this community — laundry downtime is the #1 negative sentiment topic at Cabbagetown. Auto-escalated to vendor account manager + PM.',
+  rationale:'Vendor SLA breached (48h passed). 4 of 8 machines now down at this community; laundry downtime is the #1 negative sentiment topic at Cabbagetown. Auto-escalated to vendor account manager + PM.',
   plan:'Escalation email sent. If no vendor ETA by 2pm, AI recommends invoking contract penalty clause §4.2.',parts:'Vendor-supplied.'},
  {id:'WO-8839',b:'Loxley Mille Carré · Unit 1204',req:'Fenêtre ne ferme pas complètement (window won\'t fully close)',cat:'Building Envelope',p:'p2',pl:'P2 · High',tech:'A. Tremblay',sla:'24h · 21h left',slac:'sla-ok',review:false,
   rationale:'Auto-translated from French, categorized, and replied to resident in French. Winter-proofing priority boost applied (envelope issues weighted higher Oct–Apr... currently July, standard weight).',
   plan:'Standard latch adjustment visit booked.',parts:'Latch kit in stock.'},
  {id:'WO-8838',b:'Elm-Ledbury · Unit 3105',req:'Smart lock battery low warning',cat:'Access / IoT',p:'p3',pl:'P3 · Standard',tech:'Concierge task',sla:'72h · 70h left',slac:'sla-ok',review:false,
-  rationale:'IoT alert auto-generated (not resident-reported). Batched with 11 other low-battery locks into one concierge round — single 40-min task instead of 12 tickets.',
+  rationale:'IoT alert auto-generated (not resident-reported). Batched with 11 other low-battery locks into one concierge round: single 40-min task instead of 12 tickets.',
   plan:'Battery round scheduled tomorrow 10am.',parts:'CR123A stock: 64 units.'},
  {id:'WO-8837',b:'Parker · Elevator Lobby L15',req:'Scuffed wall panels and loose handrail',cat:'Cosmetic / Carpentry',p:'p4',pl:'P4 · Scheduled',tech:'Next carpentry block (Jul 14)',sla:'7d',slac:'sla-ok',review:false,
-  rationale:'Cosmetic, batched into weekly carpentry block. Note: located in elevator lobby at Parker — AI suggests completing before elevator-modernization resident comms to avoid compounding perception issues.',
+  rationale:'Cosmetic, batched into weekly carpentry block. Note: located in elevator lobby at Parker; AI suggests completing before elevator-modernization resident comms to avoid compounding perception issues.',
   plan:'Jul 14 carpentry block, 45 min allocation.',parts:'Panel stock verified.'},
  {id:'WO-8836',b:'Sloane · Amenity',req:'Treadmill #2 belt slipping',cat:'Amenity / Fitness',p:'p3',pl:'P3 · Standard',tech:'Vendor: FitServ',sla:'72h · 60h left',slac:'sla-ok',review:false,
-  rationale:'Gym equipment wait time is the top minor-issue topic at Sloane — expedite within P3 band. Preventive belt service for treadmills #1 and #3 added to same visit (last serviced 11 months ago).',
+  rationale:'Gym equipment wait time is the top minor-issue topic at Sloane; expedite within P3 band. Preventive belt service for treadmills #1 and #3 added to same visit (last serviced 11 months ago).',
   plan:'FitServ visit Wed. 3 machines serviced in one callout.',parts:'Vendor-supplied.'}
 ];
 const ASSETS=[
@@ -187,7 +233,7 @@ const ASSETS=[
  {name:'Garage Door Motor · Maddox Tyndall P2',prob:68,c:'var(--red)',why:'Drawing 2.3× rated current; 6 faults this week. Reset-loop cost ~$2.1k already.',act:'Replace motor ($4.8k installed). Bundled with WO-8845.'},
  {name:'Pool Pump · Elm-Ledbury',prob:54,c:'var(--amber)',why:'Bearing noise + 4.2 yrs age; identical unit failed at Sloane at 4.4 yrs.',act:'Replace impeller bearing during WO-8846 visit (+$600 now vs $5k emergency swap).'},
  {name:'Boiler #1 · Maddox Cabbagetown',prob:41,c:'var(--amber)',why:'Efficiency down 8% YoY; pressure-relief cycling more often. 14 yrs old.',act:'Book combustion tune-up before heating season; get replacement quote for 2027 capex plan.'},
- {name:'Make-up Air Unit · Waverley',prob:33,c:'var(--amber)',why:'Filter ΔP rising faster than schedule predicts — possible coil fouling.',act:'Advance filter change 3 weeks; inspect coil during visit.'},
+ {name:'Make-up Air Unit · Waverley',prob:33,c:'var(--amber)',why:'Filter ΔP rising faster than schedule predicts; possible coil fouling.',act:'Advance filter change 3 weeks; inspect coil during visit.'},
  {name:'Domestic Water Riser · Marlow (08 stack)',prob:61,c:'var(--red)',why:'4 water-ingress tickets, floors 8–10, 12 days. Pattern match: riser joint failure (89% confidence).',act:'Inspection scheduled via WO-8841. Early catch est. saving: $30k+ vs ceiling collapse scenario.'}
 ];
 
@@ -208,13 +254,13 @@ function showDetail(id){
   selected=id;renderQueue();
   const w=WOS.find(x=>x.id===id);
   const d=document.getElementById('detail');
-  d.innerHTML=`<h3>${w.id} — ${w.req}</h3><div class="meta">${w.b} · ${w.cat} · <span class="pill ${w.p}">${w.pl}</span></div>
+  d.innerHTML=`<h3>${w.id}: ${w.req}</h3><div class="meta">${w.b} · ${w.cat} · <span class="pill ${w.p}">${w.pl}</span></div>
    <div class="sec"><div class="t">Why AI prioritized it this way</div><div class="b">${w.rationale}</div></div>
    <div class="sec"><div class="t">Recommended plan</div><div class="b">${w.plan}</div></div>
    <div class="sec"><div class="t">Parts & logistics</div><div class="b">${w.parts}</div></div>
-   <div><span class="btn primary" onclick="toast('${w.id} approved — dispatch confirmed & resident notified automatically')">Approve & Dispatch</span>
+   <div><span class="btn primary" onclick="toast('${w.id} approved: dispatch confirmed & resident notified automatically')">Approve & Dispatch</span>
    <span class="btn" onclick="toast('Reassignment options generated for ${w.id}')">Reassign</span>
-   <span class="btn" onclick="toast('Priority override logged for ${w.id} — model will learn from this correction')">Override Priority</span></div>`;
+   <span class="btn" onclick="toast('Priority override logged for ${w.id}: model will learn from this correction')">Override Priority</span></div>`;
   d.classList.add('show');d.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function toast(msg){const t=document.getElementById('toast');t.textContent='✓ '+msg;t.style.display='block';setTimeout(()=>t.style.display='none',3200);}

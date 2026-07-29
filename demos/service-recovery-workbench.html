@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fitzrovia · Service Recovery Workbench</title>
+<meta name="description" content="At-risk residents surfaced from verified service failures, with cost-vs-revenue on every recovery play and guardrails enforced by the system.">
+<link rel="icon" href="../fitzrovia.png" type="image/png">
+<meta property="og:title" content="Fitzrovia · Service Recovery Workbench">
+<meta property="og:description" content="At-risk residents surfaced from verified service failures, with cost-vs-revenue on every recovery play and guardrails enforced by the system.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
 <style>
 :root{
   --bg:#ffffff; --panel:#ffffff; --panel2:#fdf5f2; --line:#eee4df;
@@ -71,9 +76,10 @@ main{padding:24px 32px;max-width:1500px;margin:0 auto}
 .play .pb{font-size:13px;line-height:1.55}
 .play .roi{display:flex;gap:18px;margin-top:10px;font-size:12px}
 .play .roi div b{color:var(--gold);font-family:inherit;font-weight:700;font-size:15px;display:block}
-.btn{display:inline-block;padding:9px 18px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);margin-right:8px;margin-top:4px}
+.btn{display:inline-block;padding:9px 18px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);margin-right:8px;margin-top:4px;font-family:inherit}
 .btn.primary{background:var(--gold);color:#ffffff;border-color:var(--gold)}
 .btn:hover{opacity:.85}
+.btn:focus-visible,.case:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .guard{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel2);font-size:12px;line-height:1.6;color:var(--muted)}
 .guard b{color:var(--text)}
 .guard .gh{font-size:10.5px;text-transform:uppercase;letter-spacing:.13em;color:var(--gold);font-weight:700;margin-bottom:6px}
@@ -81,6 +87,28 @@ main{padding:24px 32px;max-width:1500px;margin:0 auto}
 .toast{position:fixed;bottom:24px;right:24px;background:var(--panel2);border:1px solid var(--gold);border-radius:10px;padding:14px 20px;font-size:13px;display:none;z-index:100;box-shadow:0 8px 30px rgba(0,0,0,.15)}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-spacing:.08em}
 @media(max-width:1100px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.factors{grid-template-columns:repeat(2,1fr)}}
+
+.subnav{display:flex;align-items:center;gap:1px;flex-wrap:wrap;padding:8px 32px;border-bottom:1px solid var(--line);background:var(--panel2,#fdf5f2);font-size:11.5px}
+.subnav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.subnav a:hover{background:#fff;color:var(--text,var(--ink))}
+.subnav a.here{color:var(--gold,var(--accent,#ff5a36));font-weight:600;background:rgba(255,90,54,.1)}
+.subnav a.home{color:var(--text,var(--ink));font-weight:600}
+.subnav .sep{width:1px;height:13px;background:var(--line);margin:0 8px}
+@media(max-width:700px){.subnav{padding:8px 16px;gap:0}.subnav .sep{display:none}}
+
+@media(max-width:640px){
+  header{padding:14px 16px!important;flex-wrap:wrap;gap:10px}
+  main{padding-left:16px!important;padding-right:16px!important}
+  .kpis{grid-template-columns:1fr 1fr!important;gap:8px}
+  .kpi{padding:11px 12px!important}
+  .kpi .value{font-size:20px!important}
+  .kpi .label{font-size:9.5px!important}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll table{min-width:640px}
+  .controls{width:100%;flex-wrap:wrap}
+  .controls select{flex:1;min-width:140px}
+}
+@media(max-width:420px){.kpis{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -93,19 +121,41 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
     </div>
   </div>
 </header>
+<nav class="subnav">
+  <a class="home" href="../index.html">← All demos</a>
+  <span class="sep"></span>
+  <a href="resident-sentiment-intelligence.html">Sentiment</a>
+  <a href="workorder-triage-predictive-maintenance.html">Triage</a>
+  <a href="operations-command-center.html">Command Center</a>
+  <a href="service-recovery-workbench.html" class="here">Recovery</a>
+  <a href="amenity-intelligence-roi.html">Amenity ROI</a>
+  <a href="sensor-mapping-floorplan.html">Sensors</a>
+  <a href="integration-architecture-onepager.html">Architecture</a>
+  <span class="sep"></span>
+  <a href="../models/renewal-probability.html">Lab 01</a>
+  <a href="../models/hedonic-pricing.html">Lab 02</a>
+  <a href="../models/llm-scoring.html">Lab 03</a>
+  <a href="../docs/llm-scoring-methodology.html">Methodology</a>
+  </nav>
+
 <main>
   <div class="kpis">
-    <div class="kpi"><div class="label">Active Cases</div><div class="value">14</div><div class="delta flat">5 awaiting PM approval</div></div>
-    <div class="kpi"><div class="label">Save Rate (12mo)</div><div class="value">64%</div><div class="delta up">of engaged at-risk residents renewed</div></div>
-    <div class="kpi"><div class="label">Revenue Protected YTD</div><div class="value">$412k</div><div class="delta up">23 renewals attributed to recovery</div></div>
+    <div class="kpi"><div class="label">Active Cases</div><div class="value">14</div><div class="delta flat">4 awaiting PM approval</div></div>
+    <div class="kpi"><div class="label">Save Rate (12mo)</div><div class="value">64%</div><div class="delta up">23 of 36 engaged residents renewed</div></div>
+    <div class="kpi"><div class="label">Revenue Protected YTD</div><div class="value">$720k</div><div class="delta up">23 renewals × ~$31k annualized rent</div></div>
     <div class="kpi"><div class="label">Avg Time to Outreach</div><div class="value">9<span style="font-size:15px;color:var(--muted)">h</span></div><div class="delta up">target &lt; 24h from trigger</div></div>
     <div class="kpi"><div class="label">Avg Recovery Cost</div><div class="value">$310</div><div class="delta up">vs $6,200 avg cost of a turn</div></div>
+  </div>
+
+  <div class="ai-note" style="background:linear-gradient(135deg,rgba(255,90,54,.08),rgba(255,90,54,.02));border:1px solid rgba(255,90,54,.25);border-radius:12px;padding:14px 18px;margin-bottom:14px;font-size:12.5px;line-height:1.55">
+    <b style="color:var(--gold)">One resident, three tools.</b> Cases here are not entered by hand; they arrive from the rest of the layer. Unit 2214 was surfaced by the churn watchlist on <a href="resident-sentiment-intelligence.html" style="color:var(--gold)">Resident Sentiment</a>, carries a live P1 work order from <a href="workorder-triage-predictive-maintenance.html" style="color:var(--gold)">Work-Order Triage</a>, and sits inside the 38 Parker expirations flagged on the <a href="operations-command-center.html" style="color:var(--gold)">Command Center</a>. The same resident record, four views: that continuity is the point of a layer rather than four separate reports.
   </div>
 
   <div class="pipeline">
     <div class="pipe-step"><b>3</b>Detected</div>
     <div class="pipe-step"><b>2</b>Triaged</div>
-    <div class="pipe-step"><b>5</b>Awaiting Approval</div>
+    <div class="pipe-step"><b>4</b>Awaiting Approval</div>
+    <div class="pipe-step"><b>1</b>Play Approved</div>
     <div class="pipe-step"><b>2</b>Play Executed</div>
     <div class="pipe-step"><b>2</b>In Follow-up</div>
     <div class="pipe-step"><b>23</b>Recovered YTD</div>
@@ -115,14 +165,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
     <div>
       <div class="card">
         <h2>Recovery Queue</h2>
-        <div class="sub">Sorted by severity × lease urgency · click to open case</div>
+        <div class="sub">Sorted by severity × lease urgency · click to open case · showing 6 of 14 active cases</div>
         <div id="queue"></div>
       </div>
       <div class="card">
         <div class="guard">
-          <div class="gh">⚖ Guardrails — enforced by system</div>
-          <b>Triggers require a verified service failure</b> (SLA breach, repeat fault, habitability issue, billing error) — never review tone or complaint volume alone.<br><br>
-          <b>Caps:</b> concessions ≤ $500/case without director sign-off; max 1 monetary play per resident per 12 months.<br><br>
+          <div class="gh">⚖ Guardrails: enforced by system</div>
+          <b>Triggers require a verified service failure</b> (SLA breach, repeat fault, habitability issue, billing error), never review tone or complaint volume alone.<br><br>
+          <b>Caps:</b> every monetary play requires PM approval before it reaches the resident; concessions above <b>$500/case</b> additionally require director sign-off; max 1 monetary play per resident per 12 months.<br><br>
           <b>Fairness check:</b> monthly audit compares recovery spend across demographics & buildings.<br><br>
           <b>Every action logged</b> to the resident record in Yardi with reason code.
         </div>
@@ -140,30 +190,31 @@ const CASES=[
  {id:'SR-2214',who:'Unit 2214 · Parker',sev:87,sevC:'var(--red)',stage:'st-triaged',stageL:'AWAITING APPROVAL',line:'Lease exp. Sep 30 · 3 elevator complaints · declined renewal email',
   tenure:'3.2 yrs',rent:'$2,610/mo',ltv:'$94k paid to date',expiry:'Sep 30 (85 days)',failure:'SLA breach ×2 (elevator #2)',eligible:true,
   timeline:[
+   {d:'Jul 7',cls:'neg',src:'Ticket',t:'WO-8847 no cooling: unit at 31°C during heat warning. P1, tech dispatched, 4h SLA. Compounds an already-open recovery case.'},
    {d:'Jul 5',cls:'neg',src:'Ticket',t:'Elevator entrapment report, 22 min wait for release. Third elevator-related ticket in 60 days.'},
    {d:'Jun 28',cls:'neg',src:'Email',t:'Declined renewal outreach email (no response, link not opened ×2).'},
    {d:'Jun 14',cls:'neg',src:'Survey',t:'Pulse survey NPS 3 (was 9 in Dec). Verbatim: "love the unit, can\'t stand the wait every morning."'},
-   {d:'May 30',cls:'neg',src:'Ticket',t:'Elevator wait complaint — SLA breached (no response for 4 days).'},
-   {d:'Mar 12',cls:'pos',src:'Ticket',t:'Dishwasher repair — resolved same day, rated 5/5.'},
+   {d:'May 30',cls:'neg',src:'Ticket',t:'Elevator wait complaint: SLA breached (no response for 4 days).'},
+   {d:'Mar 12',cls:'pos',src:'Ticket',t:'Dishwasher repair: resolved same day, rated 5/5.'},
    {d:'Dec 2024',cls:'pos',src:'Survey',t:'Annual survey NPS 9. "Concierge team is fantastic."'}],
-  play:{name:'Priority-floor transfer + timeline letter',body:'Offer transfer to available lower-floor 1BR+D (unit 806, same layout, $35 less) OR one-time $400 concession at renewal. Pair with the elevator-modernization timeline letter and personal call from PM — this resident was an NPS 9 eight months ago; the relationship is recoverable.',
+  play:{name:'Priority-floor transfer + timeline letter',body:'Offer transfer to available lower-floor 1BR+D (unit 806, same layout, $35 less) OR one-time $400 concession at renewal. Pair with the elevator-modernization timeline letter and personal call from PM. This resident was an NPS 9 eight months ago; the relationship is recoverable.',
    cost:'$400 max',risk:'$31.3k annualized rent at risk',conf:'74% modeled save probability'}},
  {id:'SR-1108',who:'Unit 1108 · Parker',sev:81,sevC:'var(--red)',stage:'st-detected',stageL:'DETECTED',line:'Lease exp. Oct 15 · matched 2★ Google review · 2 unresolved tickets',
   tenure:'1.8 yrs',rent:'$2,545/mo',ltv:'$52k paid to date',expiry:'Oct 15 (100 days)',failure:'2 open tickets > 10 days',eligible:true,
   timeline:[
-   {d:'Jul 3',cls:'neg',src:'Google',t:'2★ review authored ("waiting 10+ min for elevator... third month in a row"). AI match to unit: probable (87%) — requires human confirmation before any resident-specific action.'},
-   {d:'Jun 30',cls:'neg',src:'Ticket',t:'WO-4821 balcony door seal — open 12 days, parts delay not communicated.'},
-   {d:'Jun 22',cls:'neg',src:'Ticket',t:'WO-4790 bathroom fan noise — open 20 days.'},
+   {d:'Jul 3',cls:'neg',src:'Google',t:'2★ review authored ("waiting 10+ min for elevator... third month in a row"). AI match to unit: probable (87%); requires human confirmation before any resident-specific action.'},
+   {d:'Jun 30',cls:'neg',src:'Ticket',t:'WO-4821 balcony door seal: open 12 days, parts delay not communicated.'},
+   {d:'Jun 22',cls:'neg',src:'Ticket',t:'WO-4790 bathroom fan noise: open 20 days.'},
    {d:'Feb 10',cls:'pos',src:'Survey',t:'Move-in +12mo survey: 8/10, "great building, responsive staff."'}],
-  play:{name:'Fix-first sequence',body:'Do NOT lead with a concession. Close both open tickets within 72h (parts for WO-4821 arrived yesterday), have PM call to apologize for the communication gap, then confirm review match in person — if confirmed, invite updated review after resolution. Concession only if renewal conversation stalls.',
+  play:{name:'Fix-first sequence',body:'Do NOT lead with a concession. Close both open tickets within 72h (parts for WO-4821 arrived yesterday), have PM call to apologize for the communication gap, then confirm review match in person; if confirmed, invite updated review after resolution. Concession only if renewal conversation stalls.',
    cost:'$0–250',risk:'$30.5k annualized rent at risk',conf:'68% modeled save probability'}},
  {id:'SR-0507',who:'Unit 507 · Waverley',sev:74,sevC:'var(--amber)',stage:'st-approved',stageL:'PLAY APPROVED',line:'Lease exp. Aug 31 · billing dispute · survey detractor',
   tenure:'0.9 yrs (student)',rent:'$3,380/mo',ltv:'$30k paid to date',expiry:'Aug 31 (55 days)',failure:'Billing error (fee misapplied)',eligible:true,
   timeline:[
    {d:'Jul 6',cls:'act',src:'System',t:'Play approved by PM: waive disputed $85 fee + plain-language statement. Executing today.'},
-   {d:'Jun 20',cls:'neg',src:'Survey',t:'Move-out-intent survey: NPS 2, cited "surprise charges."'},
-   {d:'Jun 12',cls:'neg',src:'Ticket',t:'Billing dispute opened — wall-repair charge applied in error (pre-existing damage documented at move-in).'}],
-  play:{name:'Waive + clarify (approved)',body:'Fee waived ($85), clarified statement sent, apology from Resident Services. Follow-up call booked Jul 14 to discuss renewal — student segment renews at 81% when disputes resolve before August.',
+   {d:'Jun 20',cls:'neg',src:'Survey',t:'Renewal-intent survey: NPS 2, cited "surprise charges."'},
+   {d:'Jun 12',cls:'neg',src:'Ticket',t:'Billing dispute opened: wall-repair charge applied in error (pre-existing damage documented at move-in).'}],
+  play:{name:'Waive + clarify (approved)',body:'Fee waived ($85), clarified statement sent, apology from Resident Services. Follow-up call booked Jul 14 to discuss renewal; student segment renews at 81% when disputes resolve before August.',
    cost:'$85',risk:'$40.6k annualized rent at risk',conf:'79% modeled save probability'}},
  {id:'SR-1802',who:'Unit 1802 · Maddox Tyndall',sev:69,sevC:'var(--amber)',stage:'st-executed',stageL:'PLAY EXECUTED',line:'Lease exp. Sep 15 · parking fault affects unit · renewal unengaged',
   tenure:'2.1 yrs',rent:'$2,230/mo',ltv:'$56k paid to date',expiry:'Sep 15 (70 days)',failure:'Repeat fault (garage door ×6/wk)',eligible:true,
@@ -171,7 +222,7 @@ const CASES=[
    {d:'Jul 6',cls:'act',src:'System',t:'Executed: $75/mo parking credit until motor replacement completes (ETA Jul 12, per WO-8845). Personal email sent by PM.'},
    {d:'Jul 4',cls:'neg',src:'Ticket',t:'6th garage door fault this week; resident parks on P2.'},
    {d:'Jun 25',cls:'neg',src:'Email',t:'No engagement with renewal offer (sent 3 wks ago).'}],
-  play:{name:'Parking credit until repair (executed)',body:'Credit active. Follow-up scheduled Jul 15 — confirm door fixed, then renewal conversation. Monitoring for engagement.',
+  play:{name:'Parking credit until repair (executed)',body:'Credit active. Follow-up scheduled Jul 15; confirm door fixed, then renewal conversation. Monitoring for engagement.',
    cost:'$150 est. total',risk:'$26.8k annualized rent at risk',conf:'71% modeled save probability'}},
  {id:'SR-0903',who:'Unit 903 · Marlow',sev:63,sevC:'var(--amber)',stage:'st-followup',stageL:'IN FOLLOW-UP',line:'Lease exp. Oct 1 · noise complaints (west wing) · positive history',
   tenure:'2.7 yrs',rent:'$2,890/mo',ltv:'$91k paid to date',expiry:'Oct 1 (86 days)',failure:'Unresolved noise issue (3 reports)',eligible:true,
@@ -179,21 +230,21 @@ const CASES=[
    {d:'Jul 2',cls:'act',src:'System',t:'Offered transfer to east-facing unit 911 at renewal, same rate. Resident viewing scheduled Jul 9.'},
    {d:'Jun 18',cls:'neg',src:'Ticket',t:'3rd noise complaint (street-side construction, west wing).'},
    {d:'Jan 15',cls:'pos',src:'Google',t:'4★ review: "well run building, minor noise issues."'}],
-  play:{name:'Unit transfer at renewal (in progress)',body:'Viewing Jul 9. If accepted: renewal + transfer processed together, zero concession cost. High-tenure, high-sentiment resident — strong save candidate.',
+  play:{name:'Unit transfer at renewal (in progress)',body:'Viewing Jul 9. If accepted: renewal + transfer processed together, zero concession cost. High-tenure, high-sentiment resident: strong save candidate.',
    cost:'$0 (turn cost offset by retention)',risk:'$34.7k annualized rent at risk',conf:'82% modeled save probability'}},
- {id:'SR-0311',who:'Unit 311 · Maddox Cabbagetown',sev:58,sevC:'var(--amber)',stage:'st-detected',stageL:'DETECTED — REVIEW ELIGIBILITY',line:'Frequent complainant · no verified service failure',
+ {id:'SR-0311',who:'Unit 311 · Maddox Cabbagetown',sev:58,sevC:'var(--amber)',stage:'st-detected',stageL:'DETECTED · GUARDRAIL',line:'Frequent complainant · no verified service failure',
   tenure:'1.1 yrs',rent:'$2,090/mo',ltv:'$27k paid to date',expiry:'Feb 2027 (220 days)',failure:'None verified',eligible:false,
   timeline:[
-   {d:'Jul 1',cls:'neg',src:'Ticket',t:'11th ticket in 90 days — mix of cosmetic requests and neighbour complaints. All resolved within SLA.'},
-   {d:'Jun 10',cls:'neg',src:'Google',t:'3★ review citing "slow management" — all tickets show in-SLA resolution.'}],
-  play:{name:'No monetary play — guardrail triggered',body:'System flags: high complaint volume but zero verified service failures — all tickets resolved within SLA. Monetary recovery here would train complaint behaviour. Recommended instead: PM conversation to reset expectations, document pattern. Case visible for transparency, not eligible for concessions.',
-   cost:'$0',risk:'Low (lease 220 days out)',conf:'N/A — guardrail case'}}
+   {d:'Jul 1',cls:'neg',src:'Ticket',t:'11th ticket in 90 days: mix of cosmetic requests and neighbour complaints. All resolved within SLA.'},
+   {d:'Jun 10',cls:'neg',src:'Google',t:'3★ review citing "slow management"; all tickets show in-SLA resolution.'}],
+  play:{name:'No monetary play: guardrail triggered',body:'System flags: high complaint volume but zero verified service failures; all tickets resolved within SLA. Monetary recovery here would train complaint behaviour. Recommended instead: PM conversation to reset expectations, document pattern. Case visible for transparency, not eligible for concessions.',
+   cost:'$0',risk:'Low (lease 220 days out)',conf:'N/A: guardrail case'}}
 ];
 
 let active='SR-2214';
 function renderQueue(){
  document.getElementById('queue').innerHTML=CASES.map(c=>
-  `<div class="case ${active===c.id?'active':''}" onclick="openCase('${c.id}')">
+  `<div class="case ${active===c.id?'active':''}" role="button" tabindex="0" onclick="openCase('${c.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCase('${c.id}')}">
     <div class="top"><span class="who">${c.who}</span><span class="sev" style="color:${c.sevC}">${c.sev}</span></div>
     <div class="line2">${c.line}</div>
     <span class="stage ${c.stage}">${c.stageL}</span>
@@ -205,7 +256,7 @@ function openCase(id){
  document.getElementById('caseCard').innerHTML=`
   <div class="detail-head">
     <div><h3>${c.who} <span style="font-size:12px;color:var(--muted)">· ${c.id}</span></h3>
-    <div class="m">Verified service failure: <b style="color:${c.eligible?'var(--text)':'var(--red)'}">${c.failure}</b> · Eligibility: ${c.eligible?'<span class="eligible">ELIGIBLE</span>':'<span style="color:var(--red);font-weight:700">NOT ELIGIBLE — guardrail</span>'}</div></div>
+    <div class="m">Verified service failure: <b style="color:${c.eligible?'var(--text)':'var(--red)'}">${c.failure}</b> · Eligibility: ${c.eligible?'<span class="eligible">ELIGIBLE</span>':'<span style="color:var(--red);font-weight:700">NOT ELIGIBLE: guardrail</span>'}</div></div>
     <div class="scorebox"><div class="n" style="color:${c.sevC}">${c.sev}</div><div class="l">Severity × Urgency</div></div>
   </div>
   <div class="factors">
@@ -216,19 +267,19 @@ function openCase(id){
     <div class="factor"><div class="fl">At-Risk Revenue</div><div class="fv">${c.play.risk.split(' ')[0]}</div></div>
   </div>
   <div class="play">
-    <div class="ph">✦ Recommended Play — ${c.play.name}</div>
+    <div class="ph">✦ Recommended Play: ${c.play.name}</div>
     <div class="pb">${c.play.body}</div>
     <div class="roi">
       <div><b>${c.play.cost}</b>Play cost</div>
       <div><b>${c.play.risk}</b>Revenue at risk</div>
-      <div><b>${c.play.conf}</b>${c.eligible?'Save probability':'—'}</div>
+      <div><b>${c.play.conf}</b>${c.eligible?'Save probability':'N/A'}</div>
     </div>
     ${c.eligible&&c.stage==='st-detected'||c.stage==='st-triaged'?
-     `<div style="margin-top:12px"><span class="btn primary" onclick="toast('Play approved for ${c.id} — outreach draft sent to PM, action logged to Yardi resident record')">Approve Play</span>
-      <span class="btn" onclick="toast('Alternative plays generated for ${c.id}')">See Alternatives</span>
-      <span class="btn" onclick="toast('${c.id} dismissed — reason logged, model will recalibrate')">Dismiss</span></div>`:''}
+     `<div style="margin-top:12px"><button type="button" class="btn primary" onclick="toast('Play approved for ${c.id}: outreach draft sent to PM, action logged to Yardi resident record')">Approve Play</button>
+      <button type="button" class="btn" onclick="toast('Alternative plays generated for ${c.id}')">See Alternatives</button>
+      <button type="button" class="btn" onclick="toast('${c.id} dismissed: reason logged, model will recalibrate')">Dismiss</button></div>`:''}
   </div>
-  <h2 style="font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--gold);margin:14px 0 12px">Resident Timeline — all sources</h2>
+  <h2 style="font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--gold);margin:14px 0 12px">Resident Timeline: all sources</h2>
   <div class="timeline">${c.timeline.map(t=>
    `<div class="tl-item ${t.cls}"><div class="d">${t.d}<span class="src-tag">${t.src}</span></div><div class="t">${t.t}</div></div>`).join('')}
   </div>`;

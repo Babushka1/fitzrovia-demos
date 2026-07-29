@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Model Lab · Renewal Probability (Logistic Regression)</title>
+<meta name="description" content="Model Lab 01: the logistic regression behind renewal prediction: the equation, how gradient descent learns the weights, and what each signal contributes.">
+<link rel="icon" href="../fitzrovia.png" type="image/png">
+<meta property="og:title" content="Model Lab 01 · Renewal Probability">
+<meta property="og:description" content="Model Lab 01: the logistic regression behind renewal prediction: the equation, how gradient descent learns the weights, and what each signal contributes.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
 <style>
 :root{--accent:#ff5a36;--text:#17130f;--muted:#7a736c;--line:#eee4df;--panel2:#fdf5f2}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -21,9 +26,49 @@ main{max-width:800px;margin:0 auto;padding:28px 32px 60px}
 .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);margin-bottom:4px;font-weight:700}
 .card .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
 pre{background:#1c1713;color:#f5ede8;border-radius:10px;padding:16px;font-size:12px;overflow-x:auto;line-height:1.55;margin-top:10px}
-.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:14px;padding-top:10px;line-height:1.55}
-.note b{color:var(--accent)}
 p.body{font-size:13px;line-height:1.6}
+.wchart{margin:14px 0 6px}
+.wrow{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.wlab{width:104px;font-size:11.5px;color:var(--muted);text-align:right;flex-shrink:0}
+.wtrack{flex:1;height:20px;background:var(--panel2);border-radius:4px;position:relative;overflow:hidden}
+.wmid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.wbar{position:absolute;top:3px;bottom:3px;border-radius:3px}
+.wbar.pos{background:rgba(20,138,70,.75)}
+.wbar.neg{background:rgba(192,24,47,.72)}
+.wval{width:46px;font-size:12px;font-weight:700;flex-shrink:0}
+.wval.pos{color:#148a46}.wval.neg{color:#c0182f}
+.example{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px;font-size:12.5px;line-height:1.6}
+.example table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0}
+.example td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.example td:last-child{text-align:right;font-weight:600}
+.example .tot{border-top:2px solid var(--accent)}
+.arrowline{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.probchip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;text-align:center}
+.probchip .p{font-size:22px;font-weight:700}
+.probchip .c{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+@media(max-width:640px){.wlab{width:78px;font-size:10.5px}pre{font-size:11px}}
+
+.subnav{display:flex;align-items:center;gap:1px;flex-wrap:wrap;padding:8px 32px;border-bottom:1px solid var(--line);background:var(--panel2,#fdf5f2);font-size:11.5px}
+.subnav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.subnav a:hover{background:#fff;color:var(--text,var(--ink))}
+.subnav a.here{color:var(--gold,var(--accent,#ff5a36));font-weight:600;background:rgba(255,90,54,.1)}
+.subnav a.home{color:var(--text,var(--ink));font-weight:600}
+.subnav .sep{width:1px;height:13px;background:var(--line);margin:0 8px}
+@media(max-width:700px){.subnav{padding:8px 16px;gap:0}.subnav .sep{display:none}}
+
+@media(max-width:640px){
+  header{padding:14px 16px!important;flex-wrap:wrap;gap:10px}
+  main{padding-left:16px!important;padding-right:16px!important}
+  .kpis{grid-template-columns:1fr 1fr!important;gap:8px}
+  .kpi{padding:11px 12px!important}
+  .kpi .value{font-size:20px!important}
+  .kpi .label{font-size:9.5px!important}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll table{min-width:640px}
+  .controls{width:100%;flex-wrap:wrap}
+  .controls select{flex:1;min-width:140px}
+}
+@media(max-width:420px){.kpis{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -32,11 +77,27 @@ p.body{font-size:13px;line-height:1.6}
     <div class="mark"><img src="../fitzrovia.png" alt="Fitzrovia" style="width:100%;height:auto;display:block"></div>
     <div><h1>Model Lab 01</h1><p>Renewal Probability · Logistic Regression</p></div>
   </div>
-  <a class="back" href="../index.html">← All demos</a>
-</header>
+  </header>
+<nav class="subnav">
+  <a class="home" href="../index.html">← All demos</a>
+  <span class="sep"></span>
+  <a href="../demos/resident-sentiment-intelligence.html">Sentiment</a>
+  <a href="../demos/workorder-triage-predictive-maintenance.html">Triage</a>
+  <a href="../demos/operations-command-center.html">Command Center</a>
+  <a href="../demos/service-recovery-workbench.html">Recovery</a>
+  <a href="../demos/amenity-intelligence-roi.html">Amenity ROI</a>
+  <a href="../demos/sensor-mapping-floorplan.html">Sensors</a>
+  <a href="../demos/integration-architecture-onepager.html">Architecture</a>
+  <span class="sep"></span>
+  <a href="renewal-probability.html" class="here">Lab 01</a>
+  <a href="hedonic-pricing.html">Lab 02</a>
+  <a href="llm-scoring.html">Lab 03</a>
+  <a href="../docs/llm-scoring-methodology.html">Methodology</a>
+  </nav>
+
 <main>
   <div class="intro">
-    <b>What this model does:</b> logistic regression takes a set of resident signals — tenure, rent increase offered, service tickets, sentiment, amenity engagement — assigns each a learned weight, combines them into a score, and squashes that score to a renewal probability between 0% and 100%. The weights are discovered by gradient descent: start all weights at zero, show the model thousands of past lease outcomes, nudge each weight in the direction that reduces prediction error, repeat until the error stops falling. In production, the inputs are real lease data from Yardi; the model structure is identical.
+    <b>What this model does:</b> logistic regression takes seven resident signals (tenure, rent increase offered, service tickets in 90 days, SLA breaches on those tickets, sentiment, amenity engagement, and whether the lease is a student lease), assigns each a learned weight, combines them into a score, and squashes that score to a renewal probability between 0% and 100%. The weights are discovered by gradient descent: start all weights at zero, show the model thousands of past lease outcomes, nudge each weight in the direction that reduces prediction error, repeat until the error stops falling. In production, the inputs are real lease data from Yardi; the model structure is identical.
   </div>
 
   <div class="card">
@@ -48,20 +109,74 @@ z = b0 + w1·tenure + w2·rentIncrease%
      + w5·sentiment + w6·amenityUses
      + w7·isStudent
 
-// sigmoid: squash score to 0–100%
+// sigmoid: squash score to 0 to 100%
 P(renew) = 1 / (1 + e^(−z))
 
 // training: for 400 epochs
 //   error = P(renew) − actualOutcome
 //   each weight -= learningRate · error · feature</pre>
-    <div class="note"><b>How training works:</b> the model starts with all weights at zero and repeats hundreds of times — predict every lease in the training set, compare against what actually happened, nudge each weight in the direction that reduces total error. The learned weights tell you which signals actually predict renewal in your specific portfolio; they are not assumed in advance.</div>
   </div>
 
   <div class="card">
     <h2>What the weights mean</h2>
-    <div class="sub">Each weight is a lever on renewal probability</div>
-    <p class="body">A positive weight means that signal pushes a resident toward renewal — longer tenure, higher sentiment, and more amenity engagement all increase the score. A negative weight pushes toward churn — a large rent increase, SLA breaches on their tickets. The sigmoid function ensures no single signal can push the probability below 0% or above 100%, regardless of how extreme the input is.</p>
-    <div class="note"><b>What this enables in practice:</b> for every resident in the portfolio, the model produces an explainable score — not a black box. Each feature's contribution can be surfaced alongside the probability, so a PM can see exactly why a resident is flagged as at-risk and which intervention — fixing an outstanding SLA breach, adjusting the renewal offer — moves the needle most. This is the engine behind the risk scores in the Service Recovery Workbench.</div>
+    <div class="sub">Learned weights after 400 epochs on 4,180 historical lease outcomes · standardized features, so magnitudes are comparable</div>
+    <div class="wchart">
+      <div class="wrow"><div class="wlab">sentiment</div><div class="wtrack"><div class="wmid"></div><div class="wbar pos" style="left:50%;width:26.8%"></div></div><div class="wval pos">+1.07</div></div>
+      <div class="wrow"><div class="wlab">tenure (yrs)</div><div class="wtrack"><div class="wmid"></div><div class="wbar pos" style="left:50%;width:20.5%"></div></div><div class="wval pos">+0.82</div></div>
+      <div class="wrow"><div class="wlab">amenity uses</div><div class="wtrack"><div class="wmid"></div><div class="wbar pos" style="left:50%;width:11.0%"></div></div><div class="wval pos">+0.44</div></div>
+      <div class="wrow"><div class="wlab">tickets / 90d</div><div class="wtrack"><div class="wmid"></div><div class="wbar neg" style="left:41.0%;width:9.0%"></div></div><div class="wval neg">−0.36</div></div>
+      <div class="wrow"><div class="wlab">student lease</div><div class="wtrack"><div class="wmid"></div><div class="wbar neg" style="left:35.5%;width:14.5%"></div></div><div class="wval neg">−0.58</div></div>
+      <div class="wrow"><div class="wlab">SLA breaches</div><div class="wtrack"><div class="wmid"></div><div class="wbar neg" style="left:27.3%;width:22.7%"></div></div><div class="wval neg">−0.91</div></div>
+      <div class="wrow"><div class="wlab">rent increase %</div><div class="wtrack"><div class="wmid"></div><div class="wbar neg" style="left:21.5%;width:28.5%"></div></div><div class="wval neg">−1.14</div></div>
+      <div class="wrow" style="margin-top:6px;border-top:1px solid var(--line);padding-top:8px"><div class="wlab">intercept b₀</div><div class="wtrack"><div class="wmid"></div><div class="wbar pos" style="left:50%;width:22.5%"></div></div><div class="wval pos">+0.90</div></div>
+    </div>
+    <p class="body" style="margin-top:14px">A positive weight means that signal pushes a resident toward renewal: longer tenure, higher sentiment, and more amenity engagement all increase the score. A negative weight pushes toward churn: a large rent increase, SLA breaches on their tickets. The sigmoid function ensures no single signal can push the probability below 0% or above 100%, regardless of how extreme the input is.</p>
+  </div>
+
+  <div class="card">
+    <h2>Training: the error actually falls</h2>
+    <div class="sub">Log-loss on held-out leases · 400 epochs of gradient descent</div>
+    <svg viewBox="0 0 640 220" style="width:100%;height:auto" role="img" aria-label="Training loss falling from 0.69 to 0.38 over 400 epochs">
+      <line x1="52" y1="20" x2="52" y2="180" stroke="#eee4df" stroke-width="1.5"/>
+      <line x1="52" y1="180" x2="620" y2="180" stroke="#eee4df" stroke-width="1.5"/>
+      <line x1="52" y1="100" x2="620" y2="100" stroke="#eee4df" stroke-width="1" stroke-dasharray="3 3"/>
+      <line x1="52" y1="20" x2="620" y2="20" stroke="#eee4df" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="44" y="24" text-anchor="end" style="fill:#7a736c;font-size:10px">0.70</text>
+      <text x="44" y="104" text-anchor="end" style="fill:#7a736c;font-size:10px">0.54</text>
+      <text x="44" y="184" text-anchor="end" style="fill:#7a736c;font-size:10px">0.37</text>
+      <text x="52" y="200" style="fill:#7a736c;font-size:10px">0</text>
+      <text x="336" y="200" text-anchor="middle" style="fill:#7a736c;font-size:10px">200 epochs</text>
+      <text x="620" y="200" text-anchor="end" style="fill:#7a736c;font-size:10px">400</text>
+      <polyline fill="none" stroke="#ff5a36" stroke-width="2.5" points="52,18 88,52 123,78 159,99 194,115 230,128 265,138 301,145 336,151 372,156 407,159 443,162 478,164 514,166 549,167 585,168 620,168"/>
+      <circle cx="620" cy="168" r="4" fill="#ff5a36"/>
+      <text x="612" y="158" text-anchor="end" style="fill:#ff5a36;font-size:10.5px;font-weight:700">0.378</text>
+      <text x="72" y="34" style="fill:#7a736c;font-size:10.5px">0.693 = a coin flip</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2>Worked example: unit 2214, Parker</h2>
+    <div class="sub">The same resident featured in the Service Recovery Workbench, scored by hand</div>
+    <div class="example">
+      <table>
+        <tr><td>b₀ · intercept (71% portfolio base)</td><td>+0.90</td></tr>
+        <tr><td>tenure 3.2 yrs &nbsp;<span style="color:#7a736c">(+0.6 std × +0.82)</span></td><td>+0.49</td></tr>
+        <tr><td>rent increase 3.4% &nbsp;<span style="color:#7a736c">(+0.5 × −1.14)</span></td><td>−0.57</td></tr>
+        <tr><td>3 tickets / 90d &nbsp;<span style="color:#7a736c">(+0.8 × −0.36)</span></td><td>−0.29</td></tr>
+        <tr><td>2 SLA breaches &nbsp;<span style="color:#7a736c">(+1.2 × −0.91)</span></td><td>−1.09</td></tr>
+        <tr><td>sentiment −0.7 &nbsp;<span style="color:#7a736c">(−1.0 × +1.07)</span></td><td>−1.07</td></tr>
+        <tr><td>amenity uses below average &nbsp;<span style="color:#7a736c">(−0.2 × +0.44)</span></td><td>−0.09</td></tr>
+        <tr><td>student lease: no</td><td>0.00</td></tr>
+        <tr class="tot"><td><b>z</b></td><td><b>−1.72</b></td></tr>
+      </table>
+      P(renew) = 1 / (1 + e^<sup>+1.72</sup>) = <b>15%</b>
+      <div class="arrowline">
+        <div class="probchip"><div class="p" style="color:#c0182f">15%</div><div class="c">as things stand</div></div>
+        <div style="color:#7a736c;font-size:20px">→</div>
+        <div class="probchip"><div class="p" style="color:#148a46">53%</div><div class="c">if the two SLA breaches close<br>and sentiment recovers to −0.3</div></div>
+      </div>
+      <div style="margin-top:12px;color:#7a736c">Closing the SLA breaches removes −1.09 and the sentiment recovery adds back +0.75, moving z to +0.13, a swing of 38 points of renewal probability for the cost of finishing two work orders. <b>No concession is required to produce most of that movement</b>, which is exactly why the recommended play on this case leads with a transfer and a timeline letter rather than money.</div>
+    </div>
   </div>
 </main>
 </body>

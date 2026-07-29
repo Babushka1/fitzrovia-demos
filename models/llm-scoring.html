@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Model Lab · LLM Feedback Scoring</title>
+<meta name="description" content="Model Lab 03: how free-text reviews, surveys and tickets become structured scores: precomputed examples and the exact prompt contract.">
+<link rel="icon" href="../fitzrovia.png" type="image/png">
+<meta property="og:title" content="Model Lab 03 · LLM Feedback Scoring">
+<meta property="og:description" content="Model Lab 03: how free-text reviews, surveys and tickets become structured scores: precomputed examples and the exact prompt contract.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
 <style>
 :root{--accent:#ff5a36;--text:#17130f;--muted:#7a736c;--line:#eee4df;--panel2:#fdf5f2;--green:#148a46;--red:#c0182f;--amber:#a86a00}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -28,8 +33,6 @@ main{max-width:1200px;margin:0 auto;padding:28px 32px 60px}
 .input-box .src{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:6px;font-weight:700}
 pre{background:#1c1713;color:#f5ede8;border-radius:10px;padding:16px;font-size:11.5px;overflow-x:auto;line-height:1.6}
 pre .k{color:#ffb59e}
-.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:14px;padding-top:10px;line-height:1.55}
-.note b{color:var(--accent)}
 textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;font-family:inherit;min-height:90px;resize:vertical;outline:none}
 textarea:focus{border-color:var(--accent)}
 button{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:10px}
@@ -39,6 +42,28 @@ button:disabled{opacity:.5;cursor:default}
 .b-on{background:rgba(20,138,70,.12);color:var(--green)}
 .b-off{background:rgba(168,106,0,.12);color:var(--amber)}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
+
+.subnav{display:flex;align-items:center;gap:1px;flex-wrap:wrap;padding:8px 32px;border-bottom:1px solid var(--line);background:var(--panel2,#fdf5f2);font-size:11.5px}
+.subnav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.subnav a:hover{background:#fff;color:var(--text,var(--ink))}
+.subnav a.here{color:var(--gold,var(--accent,#ff5a36));font-weight:600;background:rgba(255,90,54,.1)}
+.subnav a.home{color:var(--text,var(--ink));font-weight:600}
+.subnav .sep{width:1px;height:13px;background:var(--line);margin:0 8px}
+@media(max-width:700px){.subnav{padding:8px 16px;gap:0}.subnav .sep{display:none}}
+
+@media(max-width:640px){
+  header{padding:14px 16px!important;flex-wrap:wrap;gap:10px}
+  main{padding-left:16px!important;padding-right:16px!important}
+  .kpis{grid-template-columns:1fr 1fr!important;gap:8px}
+  .kpi{padding:11px 12px!important}
+  .kpi .value{font-size:20px!important}
+  .kpi .label{font-size:9.5px!important}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll table{min-width:640px}
+  .controls{width:100%;flex-wrap:wrap}
+  .controls select{flex:1;min-width:140px}
+}
+@media(max-width:420px){.kpis{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -47,28 +72,43 @@ button:disabled{opacity:.5;cursor:default}
     <div class="mark"><img src="../fitzrovia.png" alt="Fitzrovia" style="width:100%;height:auto;display:block"></div>
     <div><h1>Model Lab 03</h1><p>LLM Feedback Scoring</p></div>
   </div>
-  <a class="back" href="../index.html">← All demos</a>
-</header>
+  </header>
+<nav class="subnav">
+  <a class="home" href="../index.html">← All demos</a>
+  <span class="sep"></span>
+  <a href="../demos/resident-sentiment-intelligence.html">Sentiment</a>
+  <a href="../demos/workorder-triage-predictive-maintenance.html">Triage</a>
+  <a href="../demos/operations-command-center.html">Command Center</a>
+  <a href="../demos/service-recovery-workbench.html">Recovery</a>
+  <a href="../demos/amenity-intelligence-roi.html">Amenity ROI</a>
+  <a href="../demos/sensor-mapping-floorplan.html">Sensors</a>
+  <a href="../demos/integration-architecture-onepager.html">Architecture</a>
+  <span class="sep"></span>
+  <a href="renewal-probability.html">Lab 01</a>
+  <a href="hedonic-pricing.html">Lab 02</a>
+  <a href="llm-scoring.html" class="here">Lab 03</a>
+  <a href="../docs/llm-scoring-methodology.html">Methodology</a>
+  </nav>
+
 <main>
   <div class="intro">
-    <b>Unlike Labs 01–02, this isn't a regression.</b> A large language model reads free text — a Google review, a survey verbatim, a maintenance ticket — and returns a <b>fixed JSON structure</b>: sentiment, topics, severity, churn signal, routing. The "math" is a contract: same prompt, same schema, temperature 0, every time. Those structured outputs are what feed the regressions in Labs 01–02 (e.g., the sentiment score is a feature in the renewal model). Full method: <a href="../docs/llm-scoring-methodology.md" style="color:var(--accent)">docs/llm-scoring-methodology.md</a>.
+    <b>Unlike Labs 01 and 02, this isn't a regression.</b> A large language model reads free text (a Google review, a survey verbatim, a maintenance ticket) and returns a <b>fixed JSON structure</b>: sentiment, topics, severity, churn signal, routing. The "math" is a contract: same prompt, same schema, temperature 0, every time. Those structured outputs are what feed the regressions in Labs 01 and 02 (e.g., the sentiment score is a feature in the renewal model). Full method: <a href="../docs/llm-scoring-methodology.html" style="color:var(--accent)">LLM Scoring Methodology →</a>
   </div>
 
   <div class="grid">
     <div>
       <div class="card">
         <h2>Precomputed Examples</h2>
-        <div class="sub">Real model outputs, cached at build time — click through</div>
+        <div class="sub">Real model outputs, cached at build time: click through</div>
         <div class="ex-tabs" id="tabs"></div>
         <div class="input-box"><div class="src" id="exSrc"></div><div id="exText"></div></div>
         <pre id="exOut"></pre>
-        <div class="note"><b>Why precomputed:</b> a static site can't hold an API key safely (anyone can read the page source and steal it). So these six were scored once and cached. The live panel on the right shows how the real thing works when a $0-cost serverless proxy holds the key instead.</div>
       </div>
     </div>
     <div>
       <div class="card">
-        <h2>Live Scoring <span class="badge b-off" id="liveBadge">CHECKING…</span></h2>
-        <div class="sub">Works when deployed to Vercel with an <code>ANTHROPIC_API_KEY</code> — see README. The key lives on the server; the browser never sees it.</div>
+        <h2>Live Scoring <span class="badge b-off" id="liveBadge">PRECOMPUTED MODE</span></h2>
+        <div class="sub">The serverless proxy is built and deployed (<code>api/score.js</code>); it activates the moment an <code>ANTHROPIC_API_KEY</code> is set on the project. The key lives on the server; the browser never sees it.</div>
         <textarea id="liveIn" placeholder="Paste any review, survey comment, or maintenance ticket text…">Love the building and staff but my parking spot has been blocked by construction equipment for two weeks and nobody responds to my emails. Starting to look at other options.</textarea>
         <button id="liveBtn" onclick="scoreLive()">Score with live model</button>
         <div class="live-status" id="liveStatus"></div>
@@ -76,7 +116,7 @@ button:disabled{opacity:.5;cursor:default}
       </div>
       <div class="card">
         <h2>The Prompt Contract</h2>
-        <div class="sub">The exact instruction sent with every text — this IS the model spec</div>
+        <div class="sub">The exact instruction sent with every text: this IS the model spec</div>
 <pre>You are a scoring function for a rental-housing
 operator. Read the resident text and return ONLY
 valid JSON matching this schema:
@@ -146,9 +186,9 @@ async function checkLive(){
   if(r.ok){badge.textContent='LIVE';badge.className='badge b-on';return;}
   throw 0;
  }catch(e){
-  badge.textContent='OFFLINE — PRECOMPUTED ONLY';badge.className='badge b-off';
+  badge.textContent='OFFLINE: PRECOMPUTED ONLY';badge.className='badge b-off';
   document.getElementById('liveBtn').disabled=true;
-  document.getElementById('liveStatus').textContent='Live mode activates automatically once this site is deployed to Vercel with an ANTHROPIC_API_KEY environment variable (see README — ~5 minutes). Locally, the precomputed examples tell the same story.';
+  document.getElementById('liveStatus').textContent='Live scoring is available on request. The proxy is deployed and activates as soon as an API key is set on the project. The six precomputed examples on the left are real outputs from this exact prompt and tell the same story.';
  }
 }
 async function scoreLive(){

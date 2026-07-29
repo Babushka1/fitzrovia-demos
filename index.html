@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fitzrovia · Operational Intelligence Layer — Concept Demos</title>
+<title>Fitzrovia · Operational Intelligence Layer: Concept Demos</title>
+<meta name="description" content="Six working tools that turn Fitzrovia's operating data into renewals, design decisions and NOI. Resident sentiment, work-order triage, operations command centre, service recovery, amenity ROI and sensor mapping, layered on top of Yardi.">
+<link rel="icon" href="fitzrovia.png" type="image/png">
+<meta property="og:title" content="Fitzrovia · Operational Intelligence Layer">
+<meta property="og:description" content="Six working tools that turn Fitzrovia's operating data into renewals, design decisions and NOI.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
+<meta property="og:type" content="website">
 <style>
 :root{--accent:#ff5a36;--text:#17130f;--muted:#7a736c;--line:#eee4df;--panel2:#fdf5f2}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -41,31 +47,31 @@ footer{border-top:1px solid var(--line);padding:24px 32px;text-align:center;colo
   </div>
   <div class="hero">
     <h2>Six working tools that turn Fitzrovia's operating data into <em>renewals, design decisions, and NOI</em>.</h2>
-    <p>Built around Elm-Ledbury, Sloane, Parker, Waverley, Maddox, and Loxley. Yardi stays the system of record; this layer adds what it can't do.</p>
+    <p>Built around all eight communities: Elm-Ledbury, Sloane, Parker, Marlow, Waverley, Maddox Cabbagetown, Maddox Tyndall and Loxley Mille Carré (2,446 units, Toronto and Montréal). Yardi stays the system of record; this layer adds what it can't do.</p>
   </div>
 </header>
 <main>
   <h3>Operational Demos</h3>
   <div class="grid">
-    <a class="card" href="demos/1-resident-sentiment-intelligence.html"><span class="n">01</span><b>Resident Sentiment Intelligence</b><span>Google reviews, surveys & service tickets fused into one blended score per community — with the topics that drive satisfaction and churn.</span><span class="go">Open demo →</span></a>
-    <a class="card" href="demos/2-workorder-triage-predictive-maintenance.html"><span class="n">02</span><b>Work-Order Triage & Predictive Maintenance</b><span>Every request auto-prioritized with a visible rationale; repeat faults bundled; assets flagged before they fail.</span><span class="go">Open demo →</span></a>
-    <a class="card" href="demos/3-operations-command-center.html"><span class="n">03</span><b>Operations Command Center</b><span>Occupancy, renewals, NOI vs budget and staffing in one pane, with a daily AI brief.</span><span class="go">Open demo →</span></a>
-    <a class="card" href="demos/5-service-recovery-workbench.html"><span class="n">04</span><b>Service Recovery Workbench</b><span>At-risk residents, verified-failure guardrails, cost-vs-revenue on every recovery play. Retention as the cheapest revenue in the business.</span><span class="go">Open demo →</span></a>
-    <a class="card" href="demos/6-amenity-intelligence-roi.html"><span class="n">05</span><b>Amenity Intelligence & Design ROI</b><span>Cost per use, attributed rent premium, renewal lift — feeding amenity decisions for the development pipeline.</span><span class="go">Open demo →</span></a>
-    <a class="card" href="demos/7-sensor-mapping-floorplan.html"><span class="n">06</span><b>Sensor & Data-Source Map</b><span>How fob readers, WiFi APs, occupancy sensors and power submeters map to physical spaces — and how commissioning works.</span><span class="go">Open demo →</span></a>
+    <a class="card" href="demos/resident-sentiment-intelligence.html"><span class="n">01</span><b>Resident Sentiment Intelligence</b><span>Google reviews, surveys & service tickets fused into one blended score per community, with the topics that drive satisfaction and churn.</span><span class="go">Open demo →</span></a>
+    <a class="card" href="demos/workorder-triage-predictive-maintenance.html"><span class="n">02</span><b>Work-Order Triage & Predictive Maintenance</b><span>Every request auto-prioritized with a visible rationale; repeat faults bundled; assets flagged before they fail.</span><span class="go">Open demo →</span></a>
+    <a class="card" href="demos/operations-command-center.html"><span class="n">03</span><b>Operations Command Center</b><span>Occupancy, renewals, NOI vs budget and staffing in one pane, with a daily AI brief.</span><span class="go">Open demo →</span></a>
+    <a class="card" href="demos/service-recovery-workbench.html"><span class="n">04</span><b>Service Recovery Workbench</b><span>At-risk residents, verified-failure guardrails, cost-vs-revenue on every recovery play. Retention as the cheapest revenue in the business.</span><span class="go">Open demo →</span></a>
+    <a class="card" href="demos/amenity-intelligence-roi.html"><span class="n">05</span><b>Amenity Intelligence & Design ROI</b><span>Cost per use, attributed rent premium, renewal lift: feeding amenity decisions for the development pipeline.</span><span class="go">Open demo →</span></a>
+    <a class="card" href="demos/sensor-mapping-floorplan.html"><span class="n">06</span><b>Sensor & Data-Source Map</b><span>How fob readers, WiFi APs, occupancy sensors and power submeters map to physical spaces, and how commissioning works.</span><span class="go">Open demo →</span></a>
   </div>
 
   <h3>Model Lab</h3>
   <div class="grid">
-    <a class="card" href="models/renewal-probability.html"><span class="n">LAB 01</span><b>Renewal Probability — Logistic Regression</b><span>The math behind renewal prediction: how gradient descent learns weights from lease outcomes, and what each signal — tenure, SLA breaches, sentiment — contributes to the score.</span><span class="go">Open lab →</span></a>
-    <a class="card" href="models/hedonic-pricing.html"><span class="n">LAB 02</span><b>Amenity Premium — Hedonic Regression</b><span>How OLS isolates the dollar premium each amenity commands — the equation, what the coefficients mean, and why error bars matter more than point estimates.</span><span class="go">Open lab →</span></a>
-    <a class="card" href="models/llm-scoring.html"><span class="n">LAB 03</span><b>LLM Feedback Scoring</b><span>How free-text reviews and tickets become structured scores. Precomputed examples, the exact prompt contract, and an optional live mode.</span><span class="go">Open lab →</span></a>
+    <a class="card" href="models/renewal-probability.html"><span class="n">LAB 01</span><b>Renewal Probability: Logistic Regression</b><span>The math behind renewal prediction: the equation, how gradient descent learns weights from lease outcomes, and the learned weight on each signal (tenure, SLA breaches, sentiment).</span><span class="go">Open →</span></a>
+    <a class="card" href="models/hedonic-pricing.html"><span class="n">LAB 02</span><b>Amenity Premium: Hedonic Regression</b><span>How OLS isolates the dollar premium each amenity commands: the equation, the fitted coefficients with their confidence intervals, and why error bars matter more than point estimates.</span><span class="go">Open →</span></a>
+    <a class="card" href="models/llm-scoring.html"><span class="n">LAB 03</span><b>LLM Feedback Scoring</b><span>How free-text reviews and tickets become structured scores. Six precomputed examples and the exact prompt contract, with live scoring available on request.</span><span class="go">Open →</span></a>
   </div>
 
   <h3>Documents</h3>
   <div class="grid">
-    <a class="card" href="demos/4-integration-architecture-onepager.html"><span class="n">DOC 01</span><b>Integration Architecture One-Pager</b><span>Yardi → sync → AI processing → delivery, with the 16-week phased plan and design principles. Print-ready.</span><span class="go">Open →</span></a>
-    <a class="card" href="docs/llm-scoring-methodology.md"><span class="n">DOC 02</span><b>LLM Scoring Methodology</b><span>The "math" behind the LLM layer: prompt contract, output schema, calibration, evaluation and drift monitoring.</span><span class="go">Open →</span></a>
+    <a class="card" href="demos/integration-architecture-onepager.html"><span class="n">DOC 01</span><b>Integration Architecture One-Pager</b><span>Yardi → sync → AI processing → delivery, with the 16-week phased plan and design principles. Print-ready.</span><span class="go">Open →</span></a>
+    <a class="card" href="docs/llm-scoring-methodology.html"><span class="n">DOC 02</span><b>LLM Scoring Methodology</b><span>The "math" behind the LLM layer: prompt contract, output schema, calibration, evaluation and drift monitoring.</span><span class="go">Open →</span></a>
 
   </div>
 </main>

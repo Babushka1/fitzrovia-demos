@@ -2,14 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Fitzrovia · AI Operations Layer — Integration Architecture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitzrovia · AI Operations Layer: Integration Architecture</title>
+<meta name="description" content="How the AI operations layer sits on top of Yardi Voyager: data sources, sync, AI processing, delivery, and a 16-week phased rollout.">
+<link rel="icon" href="../fitzrovia.png" type="image/png">
+<meta property="og:title" content="Fitzrovia · Integration Architecture">
+<meta property="og:description" content="How the AI operations layer sits on top of Yardi Voyager: data sources, sync, AI processing, delivery, and a 16-week phased rollout.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
 <style>
 :root{--ink:#131722;--muted:#5b6472;--gold:#ff5a36;--line:#e9e0db;--panel:#faf6f4;--navy:#241d1a;--green:#15803d;--red:#b91c1c}
 *{margin:0;padding:0;box-sizing:border-box}
 @page{size:letter;margin:0}
 body{font-family:'Segoe UI',system-ui,sans-serif;color:var(--ink);background:#e8eaef;font-size:11.5px;line-height:1.4}
 .page{width:8.5in;min-height:11in;margin:20px auto;background:#fff;padding:.55in .6in;box-shadow:0 4px 30px rgba(0,0,0,.15)}
-@media print{body{background:#fff}.page{margin:0;box-shadow:none}}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none}.subnav{display:none}}
 header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid var(--navy);padding-bottom:12px;margin-bottom:16px}
 .mark{width:22px;display:inline-flex;align-items:center;margin-right:12px;vertical-align:middle}
 h1{font-size:19px;display:inline-block;vertical-align:middle}
@@ -34,31 +40,74 @@ td:first-child{font-weight:700;white-space:nowrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 ul{list-style:none}
 li{padding:3.5px 0 3.5px 14px;position:relative;font-size:10.5px;line-height:1.4}
-li::before{content:'—';position:absolute;left:0;color:var(--gold);font-weight:700}
+li::before{content:'•';position:absolute;left:0;color:var(--gold);font-weight:700}
 footer{margin-top:14px;padding-top:8px;border-top:1px solid var(--line);font-size:9px;color:var(--muted);display:flex;justify-content:space-between}
 .kpi-strip{display:flex;gap:10px;margin-top:6px}
 .kpi{flex:1;border:1px solid var(--line);border-radius:6px;padding:7px 10px;text-align:center}
 .kpi .v{font-family:inherit;font-weight:700;font-size:15px;color:var(--ink)}
 .kpi .l{font-size:8.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:2px}
+
+.subnav{display:flex;align-items:center;gap:1px;flex-wrap:wrap;padding:10px 32px;background:#fff;border-bottom:1px solid var(--line);font-size:11.5px;max-width:8.5in;margin:20px auto 0;border-radius:10px 10px 0 0}
+.subnav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.subnav a:hover{background:#fff;color:var(--text,var(--ink))}
+.subnav a.here{color:var(--gold,var(--accent,#ff5a36));font-weight:600;background:rgba(255,90,54,.1)}
+.subnav a.home{color:var(--text,var(--ink));font-weight:600}
+.subnav .sep{width:1px;height:13px;background:var(--line);margin:0 8px}
+.subnav+.page{margin-top:0;border-radius:0 0 10px 10px}
+@media(max-width:700px){.subnav{padding:8px 16px;gap:0}.subnav .sep{display:none}}
+/* on-screen only: the sheet is letter-width for print, so reflow it on small screens.
+   Print styles above are untouched: Cmd/Ctrl+P still produces the letter layout. */
+@media screen and (max-width:900px){
+  .subnav{max-width:none;margin:0;border-radius:0}
+  .page{width:auto;min-height:0;margin:0;padding:24px 18px;box-shadow:none;border-radius:0}
+  body{background:#fff}
+  .flow{flex-direction:column}
+  .arrow{transform:rotate(90deg);justify-content:center;padding:2px 0}
+  .two{grid-template-columns:1fr;gap:10px}
+  header{flex-direction:column;gap:8px}
+  .meta{text-align:left}
+  .table-scroll{overflow-x:auto}
+  .table-scroll table{min-width:520px}
+  .kpi-strip{flex-wrap:wrap}
+  footer{flex-direction:column;gap:4px;text-align:center}
+}
 </style>
 </head>
 <body>
+<nav class="subnav">
+  <a class="home" href="../index.html">← All demos</a>
+  <span class="sep"></span>
+  <a href="resident-sentiment-intelligence.html">Sentiment</a>
+  <a href="workorder-triage-predictive-maintenance.html">Triage</a>
+  <a href="operations-command-center.html">Command Center</a>
+  <a href="service-recovery-workbench.html">Recovery</a>
+  <a href="amenity-intelligence-roi.html">Amenity ROI</a>
+  <a href="sensor-mapping-floorplan.html">Sensors</a>
+  <a href="integration-architecture-onepager.html" class="here">Architecture</a>
+  <span class="sep"></span>
+  <a href="../models/renewal-probability.html">Lab 01</a>
+  <a href="../models/hedonic-pricing.html">Lab 02</a>
+  <a href="../models/llm-scoring.html">Lab 03</a>
+  <a href="../docs/llm-scoring-methodology.html">Methodology</a>
+  </nav>
 <div class="page">
   <header>
     <div>
-      <span class="mark"><img src="../fitzrovia.png" alt="Fitzrovia" style="width:100%;height:auto;display:block"></span><h1>AI Operations Layer — Integration Architecture</h1>
+      <span class="mark"><img src="../fitzrovia.png" alt="Fitzrovia" style="width:100%;height:auto;display:block"></span><h1>AI Operations Layer: Integration Architecture</h1>
       <div class="sub">Prepared for Fitzrovia · Concept Proposal</div>
     </div>
     <div class="meta">David · July 2026<br>Yardi remains system of record<br>Read-mostly · Narrow write-back · Human-approved actions</div>
   </header>
 
-  <h2>Architecture — a layer on top of Yardi, not a replacement</h2>
+
+  <h2>Architecture: a layer on top of Yardi, not a replacement</h2>
   <div class="flow">
     <div class="col">
       <div class="colhead">1 · Data Sources</div>
       <div class="node"><b>Yardi Voyager / RentCafe</b><span>Leases, units, rent roll, work orders, renewals, resident records, surveys (REST/SOAP APIs)</span></div>
       <div class="node"><b>Google Business Profile API</b><span>Reviews & ratings per community</span></div>
       <div class="node"><b>Survey platform</b><span>Pulse / move-in / move-out exports</span></div>
+      <div class="node"><b>Access control · WiFi · submeters</b><span>Fob readers, AP presence, power submeters, RentCafe amenity bookings, device-mapped per building in one afternoon of commissioning. Feeds amenity ROI.</span></div>
       <div class="node"><b>Optional: BAS / IoT</b><span>Elevator, HVAC, smart-lock telemetry</span></div>
     </div>
     <div class="arrow">→</div>
@@ -74,25 +123,28 @@ footer{margin-top:14px;padding-top:8px;border-top:1px solid var(--line);font-siz
       <div class="node hl"><b>Work-order triage</b><span>Priority, category, bundling, tech match, SLA risk</span></div>
       <div class="node hl"><b>Churn & recovery scoring</b><span>Per-resident risk + recommended recovery play</span></div>
       <div class="node hl"><b>Predictive maintenance</b><span>Asset failure risk from ticket history + telemetry</span></div>
+      <div class="node hl"><b>Amenity utilization & premium</b><span>Device events → uses per space; hedonic model → attributed rent premium with confidence intervals</span></div>
     </div>
     <div class="arrow">→</div>
     <div class="col">
       <div class="colhead">4 · Delivery</div>
-      <div class="node"><b>Dashboards</b><span>Sentiment Intelligence · Triage · Command Center · Service Recovery (SSO-gated web)</span></div>
-      <div class="node"><b>Daily AI brief</b><span>Email / Teams — no new login required for PMs</span></div>
+      <div class="node"><b>Dashboards</b><span>Sentiment Intelligence · Triage · Command Center · Service Recovery · Amenity ROI · Sensor Map (SSO-gated web)</span></div>
+      <div class="node"><b>Daily AI brief</b><span>Email / Teams, no new login required for PMs</span></div>
       <div class="node"><b>Alerts</b><span>SLA breach, churn spike, asset risk threshold</span></div>
     </div>
   </div>
-  <div class="writeback"><b>↩ Write-back (narrow & audited):</b> approved triage decisions update Yardi work orders (priority, assignee, notes); recovery plays log to resident record. Nothing changes for techs or vendors downstream — they keep working in Yardi.</div>
+  <div class="writeback"><b>↩ Write-back (narrow & audited):</b> approved triage decisions update Yardi work orders (priority, assignee, notes); recovery plays log to resident record. Nothing changes for techs or vendors downstream; they keep working in Yardi.</div>
 
   <h2>Delivery Plan</h2>
+  <div class="table-scroll">
   <table>
     <tr><th style="width:1.1in">Phase</th><th style="width:1.2in">Timeline</th><th>Scope</th><th style="width:1.9in">Exit criteria</th></tr>
     <tr><td>0 · CSV Pilot</td><td>Weeks 1–2</td><td>Dashboards run on exported Yardi CSVs + live Google reviews. Zero IT lift, no credentials.</td><td>PMs at one community confirm outputs match reality</td></tr>
-    <tr><td>1 · Read-only sync</td><td>Weeks 3–6</td><td>API sync for one community (suggest Parker — clearest ROI story). Daily brief goes live.</td><td>Triage accuracy ≥ 90% vs PM judgment</td></tr>
+    <tr><td>1 · Read-only sync</td><td>Weeks 3–6</td><td>API sync for one community (suggest Parker, clearest ROI story). Daily brief goes live.</td><td>Triage accuracy ≥ 90% vs PM judgment</td></tr>
     <tr><td>2 · Write-back</td><td>Weeks 7–10</td><td>Approve/dispatch writes to Yardi; service-recovery workflow live with guardrails.</td><td>Median time-to-resolve ↓; first tracked saves</td></tr>
-    <tr><td>3 · Portfolio</td><td>Weeks 11–16</td><td>All active communities; exec command center; predictive maintenance with vendor lead-time data.</td><td>Renewal-rate and NOI impact measurable</td></tr>
+    <tr><td>3 · Portfolio</td><td>Weeks 11–16</td><td>All eight communities; exec command center; predictive maintenance with vendor lead-time data; amenity device commissioning per building.</td><td>Renewal-rate and NOI impact measurable</td></tr>
   </table>
+  </div>
 
   <div class="two">
     <div>
@@ -101,16 +153,16 @@ footer{margin-top:14px;padding-top:8px;border-top:1px solid var(--line);font-siz
         <li><b>Yardi stays the system of record.</b> This layer adds what Voyager doesn't: cross-source sentiment fusion, resident-level recovery, bespoke portfolio views.</li>
         <li><b>Human in the loop.</b> Every AI action (dispatch, concession, outreach) requires PM approval; overrides train the model.</li>
         <li><b>Privacy by design.</b> Canadian data residency; review-to-resident matches marked "probable" until human-confirmed; PIPEDA & Quebec Law 25 compliant.</li>
-        <li><b>Service recovery, not special treatment.</b> Interventions trigger on verified service failures (SLA breach, repeat fault) — never on complaint volume alone.</li>
+        <li><b>Service recovery, not special treatment.</b> Interventions trigger on verified service failures (SLA breach, repeat fault), never on complaint volume alone.</li>
       </ul>
     </div>
     <div>
       <h2>Why This Creates Value</h2>
       <ul>
-        <li><b>Renewals:</b> each recovered point of renewal at a 316-unit community ≈ $41k/yr (turn cost + vacancy + spread).</li>
+        <li><b>Renewals:</b> each recovered point of renewal at a 316-unit community ≈ <b>$41k/yr</b>: 1% of 316 units is 3.2 turns avoided, at ~$13k each (≈$6.2k turn cost + ~5 weeks vacancy + re-lease spread). This is avoided cost, not gross rent.</li>
         <li><b>Maintenance:</b> triage automation cut median resolve time 3.4 → 2.1 days in modeled scenario; early asset intervention avoids 5-figure emergency repairs.</li>
-        <li><b>Reputation:</b> Google rating is the top organic leasing channel; systematic review response + recovery lifts it measurably.</li>
-        <li><b>Brand:</b> operationalizes the Fitzrovia Standard — service quality becomes measured, not anecdotal.</li>
+        <li><b>Reputation:</b> Google rating is a significant organic leasing channel for purpose-built rental; systematic review response + recovery lifts it measurably.</li>
+        <li><b>Brand:</b> operationalizes the Fitzrovia Standard: service quality becomes measured, not anecdotal.</li>
       </ul>
       <div class="kpi-strip">
         <div class="kpi"><div class="v">2 wks</div><div class="l">To first pilot</div></div>

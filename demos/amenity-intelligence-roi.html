@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fitzrovia · Amenity Intelligence & ROI</title>
+<meta name="description" content="Cost per use, attributed rent premium and renewal lift for every amenity, turning operating evidence into capex decisions for the development pipeline.">
+<link rel="icon" href="../fitzrovia.png" type="image/png">
+<meta property="og:title" content="Fitzrovia · Amenity Intelligence & Design ROI">
+<meta property="og:description" content="Cost per use, attributed rent premium and renewal lift for every amenity, turning operating evidence into capex decisions for the development pipeline.">
+<meta property="og:image" content="https://fitzrovia-demos.vercel.app/fitzrovia.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
 :root{
@@ -67,6 +72,28 @@ tr.selected td{background:rgba(255,90,54,.08)!important}
 canvas{max-height:290px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-spacing:.08em}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+
+.subnav{display:flex;align-items:center;gap:1px;flex-wrap:wrap;padding:8px 32px;border-bottom:1px solid var(--line);background:var(--panel2,#fdf5f2);font-size:11.5px}
+.subnav a{color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:6px;letter-spacing:.03em;white-space:nowrap}
+.subnav a:hover{background:#fff;color:var(--text,var(--ink))}
+.subnav a.here{color:var(--gold,var(--accent,#ff5a36));font-weight:600;background:rgba(255,90,54,.1)}
+.subnav a.home{color:var(--text,var(--ink));font-weight:600}
+.subnav .sep{width:1px;height:13px;background:var(--line);margin:0 8px}
+@media(max-width:700px){.subnav{padding:8px 16px;gap:0}.subnav .sep{display:none}}
+
+@media(max-width:640px){
+  header{padding:14px 16px!important;flex-wrap:wrap;gap:10px}
+  main{padding-left:16px!important;padding-right:16px!important}
+  .kpis{grid-template-columns:1fr 1fr!important;gap:8px}
+  .kpi{padding:11px 12px!important}
+  .kpi .value{font-size:20px!important}
+  .kpi .label{font-size:9.5px!important}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-scroll table{min-width:640px}
+  .controls{width:100%;flex-wrap:wrap}
+  .controls select{flex:1;min-width:140px}
+}
+@media(max-width:420px){.kpis{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -85,40 +112,60 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
     </select>
   </div>
 </header>
+<nav class="subnav">
+  <a class="home" href="../index.html">← All demos</a>
+  <span class="sep"></span>
+  <a href="resident-sentiment-intelligence.html">Sentiment</a>
+  <a href="workorder-triage-predictive-maintenance.html">Triage</a>
+  <a href="operations-command-center.html">Command Center</a>
+  <a href="service-recovery-workbench.html">Recovery</a>
+  <a href="amenity-intelligence-roi.html" class="here">Amenity ROI</a>
+  <a href="sensor-mapping-floorplan.html">Sensors</a>
+  <a href="integration-architecture-onepager.html">Architecture</a>
+  <span class="sep"></span>
+  <a href="../models/renewal-probability.html">Lab 01</a>
+  <a href="../models/hedonic-pricing.html">Lab 02</a>
+  <a href="../models/llm-scoring.html">Lab 03</a>
+  <a href="../docs/llm-scoring-methodology.html">Methodology</a>
+  </nav>
+
 <main>
   <div class="src-strip">
-    <div class="src"><span class="dot on"></span>Fob / access logs — 214k events, 90d</div>
-    <div class="src"><span class="dot on"></span>RentCafe amenity bookings</div>
-    <div class="src"><span class="dot on"></span>WiFi AP presence — 6 zones</div>
-    <div class="src"><span class="dot on"></span>Power submeters — 11 assets</div>
-    <div class="src"><span class="dot warn-dot"></span>Occupancy sensors — rooftop pending install</div>
+    <div class="src"><span class="dot on"></span>Fob / access logs: 6 readers, 214k events / 90d</div>
+    <div class="src"><span class="dot on"></span>RentCafe bookings: 3 bookable spaces</div>
+    <div class="src"><span class="dot on"></span>WiFi AP presence: 3 amenity zones</div>
+    <div class="src"><span class="dot on"></span>Power submeters: 3 assets</div>
+    <div class="src"><span class="dot warn-dot"></span>Occupancy sensors: 3 live, rooftop terrace pending</div>
+    <div class="src" style="border-color:rgba(255,90,54,.35)"><a href="sensor-mapping-floorplan.html" style="color:var(--gold);text-decoration:none">See how these map to spaces →</a></div>
   </div>
 
   <div class="ai-note">
-    <div class="hdr">✦ AI Design Brief — for the Investments & Development team</div>
-    At <b>Elm-Ledbury</b>, the co-working lounge is the portfolio's highest-ROI square footage: <b>$0.84 per use</b>, touched by 61% of residents monthly, and associated with a <b>+9.1pt renewal lift</b> among users after controlling for tenure and rent delta. The golf simulator is the weakest on <b>both</b> usage and attributed premium — but the answer is not to trade prestige for commodity space. Luxury amenities carry <b>option & signaling value</b>: residents pay for what the building says about them, not only what they use. Recommendation: <b>rotate the concept, keep the luxury.</b> The same 1,100 sq ft footprint supports an F1 racing simulator, ski simulator, or golf-sim refresh on a 24–36 month rotation cycle — measured, then rotated again if reach stays &lt;15%. This preserves the aspirational program while letting data pick <i>which</i> luxury earns its floor plate.
+    <div class="hdr">✦ AI Design Brief: for the Investments & Development team</div>
+    At <b>Elm-Ledbury</b>, the co-working lounge is the hardest-working square footage in the building on a usage basis: <b>$0.84 per use</b>, touched by 61% of residents monthly, and associated with a <b>+9.1pt renewal lift</b> among users after controlling for tenure and rent delta. On <i>premium per square foot</i> the winner is different: the 480 sq ft pet spa returns roughly 4× the co-working lounge per square foot, which is why it drives a pipeline recommendation of its own below. The golf simulator is the weakest on <b>both</b> usage and attributed premium, and its premium estimate is not distinguishable from zero, but the answer is not to trade prestige for commodity space. Luxury amenities carry <b>option & signaling value</b>: residents pay for what the building says about them, not only what they use. Recommendation: <b>rotate the concept, keep the luxury.</b> The same 1,100 sq ft footprint supports an F1 racing simulator, ski simulator, or golf-sim refresh on a 24–36 month rotation cycle, measured, then rotated again if reach stays &lt;15%. This preserves the aspirational program while letting data pick <i>which</i> luxury earns its floor plate.
   </div>
 
   <div class="kpis" id="kpiRow"></div>
 
   <div class="card">
-    <h2>Amenity Scorecard — <span id="bname">Elm-Ledbury</span></h2>
+    <h2>Amenity Scorecard: <span id="bname">Elm-Ledbury</span></h2>
     <div class="sub">Click a row to see its hourly usage heatmap · 90-day window</div>
+    <div class="table-scroll">
     <table>
-      <thead><tr><th>Amenity</th><th>Sq Ft</th><th>Utilization</th><th>Monthly Reach</th><th>Uses / Week</th><th>Cost / Use</th><th>Attributed Premium</th><th>Renewal Lift</th><th>Verdict</th></tr></thead>
+      <thead><tr><th scope="col">Amenity</th><th scope="col">Sq Ft</th><th scope="col">Utilization</th><th scope="col">Monthly Reach</th><th scope="col">Uses / Week</th><th scope="col">Cost / Use</th><th scope="col">Attributed Premium<br><span style="text-transform:none;letter-spacing:0;font-weight:400">$/unit/mo · 90% CI</span></th><th scope="col">Renewal Lift</th><th scope="col">Verdict</th></tr></thead>
       <tbody id="amenTable"></tbody>
     </table>
-    <div class="method"><b>How to read this:</b> <b>Utilization</b> = occupied-hours ÷ available-hours (fob + WiFi + sensor data). <b>Monthly reach</b> = % of residents using it ≥1×/month (unique fobs). <b>Cost/use</b> = (amortized capex + annual opex incl. metered energy, cleaning, staff share) ÷ annual uses. <b>Attributed premium</b> = hedonic regression coefficient: $/unit/month of achievable rent associated with this amenity across portfolio + market comps, controlling for unit size, floor, location, building age. <b>Renewal lift</b> = renewal rate of regular users vs matched non-users (matched on tenure, rent-to-market, unit type). Lift ≠ proof of causation — flagged accordingly. <b>Prestige note:</b> low usage ≠ low value — the attributed-premium column captures what residents pay for an amenity's <i>existence</i> (option & signaling value), independent of usage. "Rotate" verdicts apply only when an amenity underperforms on <i>both</i> usage and premium.</div>
+    </div>
+    <div class="method"><b>How to read this:</b> <b>Utilization</b> = occupied-hours ÷ available-hours (fob + WiFi + sensor data). <b>Monthly reach</b> = % of residents using it ≥1×/month (unique fobs). <b>Cost/use</b> = (amortized capex + annual opex incl. metered energy, cleaning, staff share) ÷ annual uses. <b>Attributed premium</b> = hedonic regression coefficient: $/unit/month of achievable rent associated with this amenity across portfolio + market comps, controlling for unit size, floor, location, building age. Every coefficient is shown with its <b>90% confidence interval</b>: where the interval spans $0 the premium is not statistically distinguishable from zero, and the figure should not be used to justify capex on its own. <a href="../models/hedonic-pricing.html" style="color:var(--gold)">See Lab 02 for the estimator →</a> <b>Renewal lift</b> = renewal rate of regular users vs matched non-users (matched on tenure, rent-to-market, unit type). Lift ≠ proof of causation, flagged accordingly. <b>Prestige note:</b> low usage ≠ low value; the attributed-premium column captures what residents pay for an amenity's <i>existence</i> (option & signaling value), independent of usage. "Rotate" verdicts apply only when an amenity underperforms on <i>both</i> usage and premium.</div>
   </div>
 
   <div class="grid g2">
     <div class="card">
-      <h2>The Crossover View — Cost per Use × Renewal Lift</h2>
+      <h2>The Crossover View: Cost per Use × Renewal Lift</h2>
       <div class="sub">Bubble size = square footage · the bottom-right quadrant is where capex should go</div>
       <canvas id="quad"></canvas>
     </div>
     <div class="card">
-      <h2>Usage Heatmap — <span id="heatTitle">Co-working Lounge</span></h2>
+      <h2>Usage Heatmap: <span id="heatTitle">Co-working Lounge</span></h2>
       <div class="sub">Average occupancy by hour × day (fob + WiFi sessions)</div>
       <div class="heat" id="heat"></div>
       <div class="method" id="heatNote"></div>
@@ -130,8 +177,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
     <div class="sub">Operating evidence → capex allocation for buildings in design</div>
     <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
       <div class="design-item"><div class="proj">Rushden Station · Winter 2027</div>Keep the prestige-amenity allocation, but design the 1,100 sq ft simulator room as a <b>rotatable concept space</b> (flexible flooring, power, AV): launch with F1 racing sim, measure 24 months, rotate to ski sim if reach &lt; 15%. Data picks the luxury; the luxury stays.</div>
-      <div class="design-item"><div class="proj">135 St. Clair · 2029</div>Forest Hill demographic skews family: portfolio data shows <b>kids' playroom reach 74%</b> in family-heavy buildings vs 22% median for media rooms. Size playroom up, media room down.</div>
-      <div class="design-item"><div class="proj">Primrose Hill · TBD</div>Pet spa shows <b>highest premium-per-sq-ft</b> at Maddox Cabbagetown ($21/unit/mo attributed, 480 sq ft). Cabbagetown South catchment is pet-dense — replicate and add dog run.</div>
+      <div class="design-item"><div class="proj">135 St. Clair · 2029</div>Forest Hill demographic skews family. Playroom reach tracks the family mix directly: <b>48% at Sloane vs 29% at Elm-Ledbury</b>, while media rooms sit at 12–13% in both. Size the playroom up and the media room down. Note the playroom carries a +7.8 to +8.9pt renewal lift, second only to co-working.</div>
+      <div class="design-item"><div class="proj">Primrose Hill · TBD</div>Pet spa returns the <b>highest attributed premium per square foot</b> in the portfolio: $11/unit/mo on 480 sq ft at Elm-Ledbury, roughly 4× the co-working lounge per sq ft, and it already queues on Saturdays. Replicate at a larger footprint and add a dog run.</div>
     </div>
   </div>
 </main>
@@ -139,22 +186,22 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;letter-s
 <script>
 const DATA={
  elm:{name:'Elm-Ledbury',units:542,amens:[
-  {n:'Co-working Lounge',sq:2400,util:68,reach:61,uses:912,cpu:0.84,prem:14,lift:9.1,v:'expand',vl:'EXPAND',peak:'Weekdays 9–12, 1–5',heat:'cowork'},
-  {n:'Fitness Centre',sq:3100,util:54,reach:58,uses:1240,cpu:1.9,prem:22,lift:6.4,v:'keep',vl:'KEEP',peak:'6–9am, 5–8pm',heat:'gym'},
-  {n:'Outdoor Pool (LIDO)',sq:2800,util:41,reach:44,uses:520,cpu:6.8,prem:31,lift:5.2,v:'keep',vl:'KEEP · SEASONAL',peak:'Weekends 11–6',heat:'pool'},
-  {n:'Kids\' Playroom',sq:900,util:37,reach:29,uses:340,cpu:1.4,prem:9,lift:7.8,v:'keep',vl:'KEEP',peak:'Weekends 9–12, 3–6',heat:'kids'},
-  {n:'Pet Spa',sq:480,util:33,reach:24,uses:210,cpu:2.1,prem:11,lift:4.9,v:'optimize',vl:'ADD CAPACITY SAT',peak:'Sat 10–4 (queue observed)',heat:'pet'},
-  {n:'Party / Dining Room',sq:1400,util:19,reach:18,uses:64,cpu:9.2,prem:8,lift:2.1,v:'optimize',vl:'PRICE BOOKINGS',peak:'Fri–Sat evenings only',heat:'party'},
-  {n:'Media Screening Room',sq:850,util:11,reach:12,uses:58,cpu:11.6,prem:3,lift:0.8,v:'reprogram',vl:'ROTATE CONCEPT',peak:'Sat evenings only',heat:'media'},
-  {n:'Golf Simulator',sq:1100,util:8,reach:7,uses:38,cpu:29.4,prem:2,lift:0.3,v:'reprogram',vl:'ROTATE CONCEPT',peak:'Negligible',heat:'golf'}]},
+  {n:'Co-working Lounge',sq:2400,util:68,reach:61,uses:912,cpu:0.84,prem:14,premCI:3,lift:9.1,v:'expand',vl:'EXPAND',peak:'Weekdays 9–12, 1–5',heat:'cowork'},
+  {n:'Fitness Centre',sq:3100,util:54,reach:58,uses:1240,cpu:1.9,prem:22,premCI:4,lift:6.4,v:'keep',vl:'KEEP',peak:'6–9am, 5–8pm',heat:'gym'},
+  {n:'Outdoor Pool (LIDO)',sq:2800,util:41,reach:44,uses:520,cpu:6.8,prem:31,premCI:6,lift:5.2,v:'keep',vl:'KEEP · SEASONAL',peak:'Weekends 11–6',heat:'pool'},
+  {n:'Kids\' Playroom',sq:900,util:37,reach:29,uses:340,cpu:1.4,prem:9,premCI:4,lift:7.8,v:'keep',vl:'KEEP',peak:'Weekends 9–12, 3–6',heat:'kids'},
+  {n:'Pet Spa',sq:480,util:33,reach:24,uses:210,cpu:2.1,prem:11,premCI:3,lift:4.9,v:'optimize',vl:'ADD CAPACITY SAT',peak:'Sat 10–4 (queue observed)',heat:'pet'},
+  {n:'Party / Dining Room',sq:1400,util:19,reach:18,uses:64,cpu:9.2,prem:8,premCI:4,lift:2.1,v:'optimize',vl:'PRICE BOOKINGS',peak:'Fri–Sat evenings only',heat:'party'},
+  {n:'Media Screening Room',sq:850,util:11,reach:12,uses:58,cpu:11.6,prem:3,premCI:3,lift:0.8,v:'reprogram',vl:'ROTATE CONCEPT',peak:'Sat evenings only',heat:'media'},
+  {n:'Golf Simulator',sq:1100,util:8,reach:7,uses:38,cpu:29.4,prem:2,premCI:3,lift:0.3,v:'reprogram',vl:'ROTATE CONCEPT',peak:'Negligible',heat:'golf'}]},
  sloane:{name:'Sloane',units:466,amens:[
-  {n:'Co-working Lounge',sq:2900,util:74,reach:66,uses:1040,cpu:0.71,prem:16,lift:9.8,v:'expand',vl:'EXPAND',peak:'Weekdays 9–5',heat:'cowork'},
-  {n:'Fitness Centre',sq:2700,util:61,reach:63,uses:1310,cpu:1.6,prem:24,lift:7.1,v:'expand',vl:'EXPAND · WAITS 5–7PM',peak:'6–9am, 5–8pm',heat:'gym'},
-  {n:'Indoor Pool',sq:2600,util:38,reach:41,uses:610,cpu:5.9,prem:28,lift:4.8,v:'keep',vl:'KEEP',peak:'Evenings, weekends',heat:'pool'},
-  {n:'Kids\' Playroom',sq:1100,util:52,reach:48,uses:590,cpu:0.9,prem:13,lift:8.9,v:'expand',vl:'EXPAND',peak:'Daily 3–7',heat:'kids'},
-  {n:'Pet Spa',sq:420,util:29,reach:21,uses:180,cpu:2.4,prem:10,lift:4.1,v:'keep',vl:'KEEP',peak:'Weekends',heat:'pet'},
-  {n:'Party / Dining Room',sq:1300,util:22,reach:20,uses:71,cpu:8.1,prem:9,lift:2.4,v:'optimize',vl:'PRICE BOOKINGS',peak:'Fri–Sat',heat:'party'},
-  {n:'Media Screening Room',sq:800,util:14,reach:13,uses:66,cpu:9.8,prem:4,lift:1.1,v:'reprogram',vl:'ROTATE CONCEPT',peak:'Sat evenings',heat:'media'}]}
+  {n:'Co-working Lounge',sq:2900,util:74,reach:66,uses:1040,cpu:0.71,prem:16,premCI:3,lift:9.8,v:'expand',vl:'EXPAND',peak:'Weekdays 9–5',heat:'cowork'},
+  {n:'Fitness Centre',sq:2700,util:61,reach:63,uses:1310,cpu:1.6,prem:24,premCI:4,lift:7.1,v:'expand',vl:'EXPAND · WAITS 5–7PM',peak:'6–9am, 5–8pm',heat:'gym'},
+  {n:'Indoor Pool',sq:2600,util:38,reach:41,uses:610,cpu:5.9,prem:28,premCI:6,lift:4.8,v:'keep',vl:'KEEP',peak:'Evenings, weekends',heat:'pool'},
+  {n:'Kids\' Playroom',sq:1100,util:52,reach:48,uses:590,cpu:0.9,prem:13,premCI:4,lift:8.9,v:'expand',vl:'EXPAND',peak:'Daily 3–7',heat:'kids'},
+  {n:'Pet Spa',sq:420,util:29,reach:21,uses:180,cpu:2.4,prem:10,premCI:3,lift:4.1,v:'keep',vl:'KEEP',peak:'Weekends',heat:'pet'},
+  {n:'Party / Dining Room',sq:1300,util:22,reach:20,uses:71,cpu:8.1,prem:9,premCI:4,lift:2.4,v:'optimize',vl:'PRICE BOOKINGS',peak:'Fri–Sat',heat:'party'},
+  {n:'Media Screening Room',sq:800,util:14,reach:13,uses:66,cpu:9.8,prem:4,premCI:3,lift:1.1,v:'reprogram',vl:'ROTATE CONCEPT',peak:'Sat evenings',heat:'media'}]}
 };
 // heat profiles: 17 hours (6am-11pm) x 7 days, intensity 0-1 base patterns
 const PROFILES={
@@ -171,12 +218,15 @@ const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 let bId='elm',sel=0;
 
 function money(n){return '$'+n.toFixed(2)}
+// true median: averages the two middle values on even-length lists
+function median(arr){const s=[...arr].sort((x,y)=>x-y),m=s.length>>1;
+ return s.length%2?s[m]:(s[m-1]+s[m])/2}
 function renderKpis(){
  const b=DATA[bId];
  const totSq=b.amens.reduce((s,a)=>s+a.sq,0);
  const wUtil=Math.round(b.amens.reduce((s,a)=>s+a.util*a.sq,0)/totSq);
  const totPrem=b.amens.reduce((s,a)=>s+a.prem,0);
- const medCpu=b.amens.map(a=>a.cpu).sort((x,y)=>x-y)[Math.floor(b.amens.length/2)];
+ const medCpu=median(b.amens.map(a=>a.cpu));
  document.getElementById('kpiRow').innerHTML=`
   <div class="kpi"><div class="label">Amenity Sq Ft</div><div class="value">${totSq.toLocaleString()}</div><div class="delta flat">${(totSq/b.units).toFixed(0)} sq ft / unit</div></div>
   <div class="kpi"><div class="label">Weighted Utilization</div><div class="value">${wUtil}%</div><div class="delta up">occupied ÷ available hours</div></div>
@@ -194,7 +244,7 @@ function renderTable(){
    <td><span class="util-bar"><div style="width:${a.util}%;background:${uc}"></div></span>${a.util}%</td>
    <td>${a.reach}%</td><td>${a.uses.toLocaleString()}</td>
    <td style="font-family:inherit;font-weight:700;font-size:15px">${money(a.cpu)}</td>
-   <td>$${a.prem}/mo</td>
+   <td>$${a.prem}<span class="bsub"> ±${a.premCI}</span>${a.prem-a.premCI<=0?'<div class="bsub" style="color:var(--red)">not distinguishable from $0</div>':''}</td>
    <td style="color:${a.lift>=5?'var(--green)':a.lift>=2?'var(--amber)':'var(--muted)'}">+${a.lift}pt</td>
    <td><span class="pill ${a.v}">${a.vl}</span></td></tr>`;
  }).join('');
@@ -208,12 +258,12 @@ function renderHeat(){
   html+=`<div class="hlabel">${DAYS[d]}</div>`;
   for(let h=0;h<17;h++){
    const v=Math.max(0,Math.min(1,prof(d,h)*(a.util/60)+ (Math.sin(d*7+h*3)*0.05)));
-   html+=`<div class="hcell" style="background:rgba(255,90,54,${(v*0.95).toFixed(2)})" title="${DAYS[d]} ${(h+6)}:00 — ${(v*100).toFixed(0)}% occupancy"></div>`;
+   html+=`<div class="hcell" style="background:rgba(255,90,54,${(v*0.95).toFixed(2)})" title="${DAYS[d]} ${(h+6)}:00, ${(v*100).toFixed(0)}% occupancy"></div>`;
   }
  }
  document.getElementById('heat').innerHTML=html;
  document.getElementById('heatTitle').textContent=a.n;
- document.getElementById('heatNote').innerHTML=`<b>AI reading:</b> ${a.n} — ${a.util}% utilization, ${a.reach}% monthly reach, ${money(a.cpu)}/use. ${a.v==='expand'?'Demand exceeds capacity at peaks — expansion candidate for this building and the design pipeline.':a.v==='reprogram'?'Low on both usage AND attributed premium. Recommendation: rotate to a fresh aspirational concept (F1 sim, ski sim, wellness suite) — preserve the luxury program, let data pick which luxury.':a.v==='optimize'?'Usable but inefficient — adjust capacity, pricing, or booking rules before touching square footage.':'Healthy performer — maintain, monitor quarterly.'}`;
+ document.getElementById('heatNote').innerHTML=`<b>AI reading:</b> ${a.n}: ${a.util}% utilization, ${a.reach}% monthly reach, ${money(a.cpu)}/use. ${a.v==='expand'?'Demand exceeds capacity at peaks, expansion candidate for this building and the design pipeline.':a.v==='reprogram'?'Low on both usage AND attributed premium. Recommendation: rotate to a fresh aspirational concept (F1 sim, ski sim, wellness suite), preserve the luxury program, let data pick which luxury.':a.v==='optimize'?'Usable but inefficient: adjust capacity, pricing, or booking rules before touching square footage.':'Healthy performer: maintain, monitor quarterly.'}`;
 }
 let quad;
 function renderQuad(){
@@ -226,8 +276,8 @@ function renderQuad(){
    borderColor:'rgba(0,0,0,.15)',borderWidth:1}))},
   options:{responsive:true,maintainAspectRatio:false,
    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const a=b.amens[c.datasetIndex];return `${a.n}: ${money(a.cpu)}/use · +${a.lift}pt renewal lift · ${a.sq.toLocaleString()} sq ft`}}}},
-   scales:{x:{type:'logarithmic',title:{display:true,text:'Cost per use ($, log scale) — lower is better →  (left)',color:'#7a736c',font:{size:11}},ticks:{color:'#7a736c',callback:v=>[0.5,1,2,5,10,20,30].includes(v)?'$'+v:''},grid:{color:'rgba(0,0,0,.06)'}},
-    y:{title:{display:true,text:'Renewal lift among users (pts) — higher is better ↑',color:'#7a736c',font:{size:11}},ticks:{color:'#7a736c'},grid:{color:'rgba(0,0,0,.06)'},min:-1,max:11}}}});
+   scales:{x:{type:'logarithmic',title:{display:true,text:'Cost per use ($, log scale): lower is better →  (left)',color:'#7a736c',font:{size:11}},ticks:{color:'#7a736c',callback:v=>[0.5,1,2,5,10,20,30].includes(v)?'$'+v:''},grid:{color:'rgba(0,0,0,.06)'}},
+    y:{title:{display:true,text:'Renewal lift among users (pts): higher is better ↑',color:'#7a736c',font:{size:11}},ticks:{color:'#7a736c'},grid:{color:'rgba(0,0,0,.06)'},min:-1,max:11}}}});
 }
 function selAmen(i){sel=i;renderTable();renderHeat();}
 function setB(){bId=document.getElementById('bsel').value;sel=0;renderKpis();renderTable();renderHeat();renderQuad();}
